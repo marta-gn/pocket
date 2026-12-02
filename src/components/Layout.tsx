@@ -3,6 +3,7 @@ import { NavLink, Outlet } from "react-router";
 import { useAuth } from "../auth/context";
 import { ThemeToggle } from "../theme/ThemeToggle";
 import { Icon } from "./Icon";
+import { PocketLogo } from "./PocketLogo";
 import type { IconName } from "./iconFont";
 
 interface NavItem {
@@ -40,7 +41,10 @@ export function Layout() {
     <div className="min-h-dvh bg-slate-50 text-slate-900 md:flex">
       {/* Desktop sidebar */}
       <aside className="hidden w-60 shrink-0 flex-col border-r border-slate-200 bg-white p-4 md:flex md:h-dvh md:sticky md:top-0">
-        <p className="mb-6 px-3 text-xl font-bold">Finanzas</p>
+        <p className="mb-6 flex items-center gap-2 px-3 text-xl font-bold">
+          <PocketLogo className="size-8 text-slate-900" />
+          Pocket
+        </p>
         <nav aria-label="Principal" className="flex flex-1 flex-col gap-1">
           {NAV.map((item) => (
             <NavLink
