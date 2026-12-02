@@ -3,10 +3,11 @@ import { useCreateTransfer, useDeleteWallet, useUpsertWallet, useWallets, useWal
 import { isFkViolation, isUniqueViolation } from '../api/errors'
 import { netWorth, walletBalance } from '../domain/balances'
 import { todayMadrid } from '../domain/dates'
-import { displayName } from '../domain/text'
+import { WALLET_ICONS } from '../domain/icons'
 import type { Wallet } from '../domain/types'
 import { Amount } from '../components/Amount'
-import { EmojiInput } from '../components/EmojiInput'
+import { IconLabel } from '../components/IconLabel'
+import { IconPicker } from '../components/IconPicker'
 import { Modal } from '../components/Modal'
 import { MoneyInput } from '../components/MoneyInput'
 import { WalletSelect } from '../components/WalletSelect'
@@ -30,7 +31,7 @@ export default function CarterasPage() {
 
   async function toggleArchive(w: Wallet) {
     setError(null)
-    await upsert.mutateAsync({ id: w.id, name: w.name, emoji: w.emoji, initial_balance_cents: w.initial_balance_cents, archived: !w.archived })
+    await upsert.mutateAsync({ id: w.id, name: w.name, icon: w.icon, initial_balance_cents: w.initial_balance_cents, archived: !w.archived })
   }
 
   async function remove(w: Wallet) {
@@ -62,10 +63,10 @@ export default function CarterasPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {visible.map((w) => (
-          <article key={w.id} aria-label={displayName(w)}
+          <article key={w.id} aria-label={w.name}
             className={`rounded-xl border bg-white p-4 shadow-sm ${w.archived ? 'border-dashed border-slate-300 opacity-60' : 'border-slate-200'}`}>
             <div className="flex items-start justify-between gap-2">
-              <h2 className="font-medium">{displayName(w)}</h2>
+              <h2 className="min-w-0 font-medium"><IconLabel item={w} /></h2>
               {w.archived && <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">Archivada</span>}
             </div>
             <p data-testid="balance" className="mt-2 text-2xl font-semibold">
@@ -102,7 +103,7 @@ export default function CarterasPage() {
 function WalletForm({ wallet, onDone }: { wallet: Wallet | null; onDone: () => void }) {
   const upsert = useUpsertWallet()
   const [name, setName] = useState(wallet?.name ?? '')
-  const [emoji, setEmoji] = useState<string | null>(wallet?.emoji ?? null)
+  const [icon, setIcon] = useState<string | null>(wallet?.icon ?? null)
   const [initial, setInitial] = useState<number | null>(wallet?.initial_balance_cents ?? null)
   const [error, setError] = useState<string | null>(null)
 
@@ -115,7 +116,7 @@ function WalletForm({ wallet, onDone }: { wallet: Wallet | null; onDone: () => v
       await upsert.mutateAsync({
         ...(wallet ? { id: wallet.id } : {}),
         name: trimmed,
-        emoji,
+        icon,
         initial_balance_cents: initial ?? 0,
       })
       onDone()
@@ -126,17 +127,15 @@ function WalletForm({ wallet, onDone }: { wallet: Wallet | null; onDone: () => v
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <div className="flex items-end gap-3">
-        <EmojiInput value={emoji} onChange={setEmoji} />
-        <label className={`${ui.label} flex-1`}>
-          <span className={ui.labelText}>Nombre</span>
-          <input className={`${ui.input} w-full`} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
-        </label>
-      </div>
+      <label className={ui.label}>
+        <span className={ui.labelText}>Nombre</span>
+        <input className={`${ui.input} w-full`} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+      </label>
       <label className={ui.label}>
         <span className={ui.labelText}>Saldo inicial</span>
         <MoneyInput className="w-full" value={initial} onChange={setInitial} placeholder="0,00" />
       </label>
+      <IconPicker value={icon} onChange={setIcon} icons={WALLET_ICONS} />
       {error && <p role="alert" className={ui.error}>{error}</p>}
       <div className="flex justify-end gap-2">
         <button type="button" className={ui.btnSecondary} onClick={onDone}>Cancelar</button>

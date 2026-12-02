@@ -1,7 +1,7 @@
 import type { Category, Transaction, Wallet } from '../../domain/types'
 import { formatDateES } from '../../domain/dates'
-import { displayName } from '../../domain/text'
 import { Amount } from '../../components/Amount'
+import { IconLabel } from '../../components/IconLabel'
 import { ui } from '../../components/ui'
 
 interface Props {
@@ -19,9 +19,9 @@ interface Props {
 export function TransactionsTable({ rows, wallets, categories, sums, hasNextPage, loading, onLoadMore, onEdit, onDelete }: Props) {
   const walletById = new Map(wallets.map((w) => [w.id, w]))
   const catById = new Map(categories.map((c) => [c.id, c]))
-  const walletName = (id: string | null) => {
+  const walletLabel = (id: string | null) => {
     const w = id ? walletById.get(id) : undefined
-    return w ? displayName(w) : '—'
+    return w ? <IconLabel item={w} /> : '—'
   }
 
   return (
@@ -46,11 +46,11 @@ export function TransactionsTable({ rows, wallets, categories, sums, hasNextPage
                   <td className="px-3 py-2 whitespace-nowrap tabular-nums text-slate-600">{formatDateES(tx.date)}</td>
                   <td className="px-3 py-2">
                     {tx.type === 'transfer'
-                      ? `${walletName(tx.wallet_id)} → ${walletName(tx.transfer_wallet_id)}`
-                      : cat ? displayName(cat) : '—'}
+                      ? <span className="inline-flex flex-wrap items-center gap-1">{walletLabel(tx.wallet_id)} → {walletLabel(tx.transfer_wallet_id)}</span>
+                      : cat ? <IconLabel item={cat} /> : '—'}
                   </td>
                   <td className="max-w-64 truncate px-3 py-2 text-slate-600">{tx.note}</td>
-                  <td className="hidden px-3 py-2 text-slate-600 sm:table-cell">{walletName(tx.wallet_id)}</td>
+                  <td className="hidden px-3 py-2 text-slate-600 sm:table-cell">{walletLabel(tx.wallet_id)}</td>
                   <td className="px-3 py-2 text-right whitespace-nowrap"><Amount cents={tx.amount_cents} type={tx.type} /></td>
                   <td className="px-3 py-2 text-right whitespace-nowrap">
                     {tx.recurring_rule_id && <span title="Recurrente" aria-label="Recurrente" className="mr-1">🔁</span>}

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Pie, PieChart, ResponsiveContainer } from 'recharts'
 import type { Slice } from '../../domain/stats'
 import { formatEUR, formatPercent } from '../../domain/money'
-import { displayName } from '../../domain/text'
+import { IconLabel } from '../../components/IconLabel'
 import { colorSlices, type ColoredSlice } from './colors'
 
 /** Labelled list that doubles as legend and table view (colour is never the only cue). */
@@ -19,7 +19,7 @@ export function ExpensesLegend({ slices, onSelect, onHover }: {
         const content = (
           <>
             <span aria-hidden className="size-3 shrink-0 rounded-sm" style={{ background: s.color }} />
-            <span className="min-w-0 flex-1 truncate text-left">{displayName(s)}</span>
+            <IconLabel item={s} className="flex-1 text-left" />
             <span className="tabular-nums">{formatEUR(s.cents)}</span>
             <span className="w-12 text-right text-slate-500 tabular-nums">{formatPercent(total ? s.cents / total : 0)}</span>
           </>
@@ -48,14 +48,14 @@ export function ExpensesDonut({ slices, onSelect }: { slices: Slice[]; onSelect:
   if (total === 0) return <p className="py-8 text-center text-sm text-slate-400">Sin gastos este mes</p>
 
   const hovered = active != null ? colored[active] : null
-  const data = colored.map((s) => ({ ...s, label: displayName(s), fill: s.color }))
+  const data = colored.map((s) => ({ ...s, label: s.name, fill: s.color }))
   return (
     <div className="grid items-center gap-4 sm:grid-cols-[minmax(0,14rem)_1fr]">
       <div className="relative h-56">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie data={data} dataKey="cents" nameKey="label" innerRadius="62%" outerRadius="100%"
-              paddingAngle={1} stroke="#fff" strokeWidth={2} isAnimationActive={false}
+              paddingAngle={1} stroke="var(--color-white)" strokeWidth={2} isAnimationActive={false}
               onMouseEnter={(_, i) => setActive(i)} onMouseLeave={() => setActive(null)}
               onClick={(d) => { const id = (d.payload as ColoredSlice).categoryId; if (id) onSelect(id) }}
               className="cursor-pointer" />
@@ -66,7 +66,7 @@ export function ExpensesDonut({ slices, onSelect }: { slices: Slice[]; onSelect:
           className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-[22%] text-center">
           {hovered ? (
             <>
-              <span className="max-w-full truncate text-xs text-slate-600">{displayName(hovered)}</span>
+              <IconLabel item={hovered} className="max-w-full text-xs text-slate-600" />
               <span className="font-semibold tabular-nums">{formatEUR(hovered.cents)}<span className="text-xs font-normal text-slate-500"> · {formatPercent(hovered.cents / total)}</span></span>
             </>
           ) : (

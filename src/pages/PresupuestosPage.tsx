@@ -7,12 +7,12 @@ import { budgetForMonth, budgetLines, type BudgetLine } from '../domain/budget'
 import { MONTHS_ES, todayMadrid } from '../domain/dates'
 import { formatEUR, parseAmountInput } from '../domain/money'
 import { bySortOrder } from '../domain/order'
-import { displayName } from '../domain/text'
 import type { Budget } from '../domain/types'
 import { MonthPicker } from '../components/MonthPicker'
 import { MoneyInput } from '../components/MoneyInput'
 import { ProgressBar } from '../components/ProgressBar'
 import { Amount } from '../components/Amount'
+import { IconLabel } from '../components/IconLabel'
 import { ui } from '../components/ui'
 
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/
@@ -119,7 +119,7 @@ function BudgetRow({ line, month, budgets, onError }: {
 
   return (
     <tr className="border-t border-slate-100">
-      <th scope="row" className="px-3 py-2 text-left font-normal whitespace-nowrap">{displayName(category)}</th>
+      <th scope="row" className="px-3 py-2 text-left font-normal whitespace-nowrap"><IconLabel item={category} /></th>
       <td className="px-3 py-2">
         <div className="flex items-center gap-2">
           <MoneyInput aria-label={`Presupuesto de ${category.name}`} className="w-28 py-1" placeholder="—"

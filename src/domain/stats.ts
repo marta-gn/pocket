@@ -14,7 +14,7 @@ export function monthlySeries(pivot: Pivot): MonthPoint[] {
   })
 }
 
-export interface Slice { categoryId: string | null; name: string; emoji: string | null; cents: number }
+export interface Slice { categoryId: string | null; name: string; icon: string | null; cents: number }
 
 const inMonth = (month: string) => (t: MonthlyTotal) => t.month.startsWith(month)
 
@@ -30,12 +30,12 @@ export function expensesByCategory(month: string, categories: Category[], totals
     .filter(([, cents]) => cents > 0)
     .map(([id, cents]) => {
       const c = catById.get(id)
-      return { categoryId: id, name: c?.name ?? '—', emoji: c?.emoji ?? null, cents }
+      return { categoryId: id, name: c?.name ?? '—', icon: c?.icon ?? null, cents }
     })
     .sort((a, b) => b.cents - a.cents)
   if (slices.length <= topN) return slices
   const rest = slices.slice(topN).reduce((s, x) => s + x.cents, 0)
-  return [...slices.slice(0, topN), { categoryId: null, name: 'Otros', emoji: null, cents: rest }]
+  return [...slices.slice(0, topN), { categoryId: null, name: 'Otros', icon: null, cents: rest }]
 }
 
 export function monthKpis(month: string, totals: MonthlyTotal[]) {

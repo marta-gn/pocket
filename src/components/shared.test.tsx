@@ -46,10 +46,10 @@ const groups: Group[] = [
   { id: 'g1', name: 'Ingresos', kind: 'income', sort_order: 0 },
 ]
 const cats: Category[] = [
-  { id: 'c1', group_id: 'g1', name: 'Nómina', emoji: '💼', archived: false, sort_order: 0 },
-  { id: 'c2', group_id: 'g2', name: 'Luz', emoji: '💡', archived: false, sort_order: 1 },
-  { id: 'c3', group_id: 'g2', name: 'Alquiler', emoji: '🏠', archived: false, sort_order: 0 },
-  { id: 'c4', group_id: 'g2', name: 'Viejo', emoji: null, archived: true, sort_order: 2 },
+  { id: 'c1', group_id: 'g1', name: 'Nómina', icon: 'work', archived: false, sort_order: 0 },
+  { id: 'c2', group_id: 'g2', name: 'Luz', icon: 'lightbulb', archived: false, sort_order: 1 },
+  { id: 'c3', group_id: 'g2', name: 'Alquiler', icon: 'home', archived: false, sort_order: 0 },
+  { id: 'c4', group_id: 'g2', name: 'Viejo', icon: null, archived: true, sort_order: 2 },
 ]
 
 describe('CategorySelect', () => {
@@ -57,7 +57,7 @@ describe('CategorySelect', () => {
     render(<CategorySelect aria-label="Categoría" groups={groups} categories={cats} value="" onChange={() => {}} />)
     const optgroups = screen.getByLabelText('Categoría').querySelectorAll('optgroup')
     expect([...optgroups].map((g) => g.label)).toEqual(['Ingresos', 'Gastos'])
-    expect([...optgroups[1].querySelectorAll('option')].map((o) => o.textContent)).toEqual(['🏠 Alquiler', '💡 Luz'])
+    expect([...optgroups[1].querySelectorAll('option')].map((o) => o.textContent)).toEqual(['Alquiler', 'Luz'])
     expect(screen.queryByText('Viejo')).not.toBeInTheDocument()
   })
 
@@ -68,19 +68,19 @@ describe('CategorySelect', () => {
 
   it('filtra por kind', () => {
     render(<CategorySelect aria-label="Categoría" groups={groups} categories={cats} kind="income" value="" onChange={() => {}} />)
-    expect(screen.getByRole('option', { name: '💼 Nómina' })).toBeInTheDocument()
-    expect(screen.queryByRole('option', { name: '💡 Luz' })).not.toBeInTheDocument()
+    expect(screen.getByRole('option', { name: 'Nómina' })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: 'Luz' })).not.toBeInTheDocument()
   })
 })
 
 describe('WalletSelect', () => {
   it('lista solo carteras activas', () => {
     const wallets: Wallet[] = [
-      { id: 'w1', name: 'Banco', emoji: '🏦', initial_balance_cents: 0, archived: false, sort_order: 0 },
-      { id: 'w2', name: 'Vieja', emoji: null, initial_balance_cents: 0, archived: true, sort_order: 1 },
+      { id: 'w1', name: 'Banco', icon: 'account_balance', initial_balance_cents: 0, archived: false, sort_order: 0 },
+      { id: 'w2', name: 'Vieja', icon: null, initial_balance_cents: 0, archived: true, sort_order: 1 },
     ]
     render(<WalletSelect aria-label="Cartera" wallets={wallets} value="" onChange={() => {}} />)
-    expect(screen.getByRole('option', { name: '🏦 Banco' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: 'Banco' })).toBeInTheDocument()
     expect(screen.queryByRole('option', { name: /Vieja/ })).not.toBeInTheDocument()
   })
 })

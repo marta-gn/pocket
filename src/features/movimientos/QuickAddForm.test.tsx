@@ -8,12 +8,12 @@ const groups: Group[] = [
   { id: 'ge', name: 'Gastos', kind: 'expense', sort_order: 1 },
 ]
 const categories: Category[] = [
-  { id: 'nomina', group_id: 'gi', name: 'Nómina', emoji: '💼', archived: false, sort_order: 0 },
-  { id: 'super', group_id: 'ge', name: 'Super', emoji: '🛒', archived: false, sort_order: 0 },
+  { id: 'nomina', group_id: 'gi', name: 'Nómina', icon: 'work', archived: false, sort_order: 0 },
+  { id: 'super', group_id: 'ge', name: 'Super', icon: 'shopping_cart', archived: false, sort_order: 0 },
 ]
 const wallets: Wallet[] = [
-  { id: 'banco', name: 'Banco', emoji: '🏦', initial_balance_cents: 0, archived: false, sort_order: 0 },
-  { id: 'cash', name: 'Efectivo', emoji: '💶', initial_balance_cents: 0, archived: false, sort_order: 1 },
+  { id: 'banco', name: 'Banco', icon: 'account_balance', initial_balance_cents: 0, archived: false, sort_order: 0 },
+  { id: 'cash', name: 'Efectivo', icon: 'euro', initial_balance_cents: 0, archived: false, sort_order: 1 },
 ]
 
 function setup(props: Partial<Parameters<typeof QuickAddForm>[0]> = {}) {
@@ -60,8 +60,8 @@ describe('QuickAddForm', () => {
     setup()
     await userEvent.keyboard('{Alt>}i{/Alt}')
     expect(screen.getByRole('radio', { name: 'Ingreso' })).toBeChecked()
-    expect(screen.getByRole('option', { name: '💼 Nómina' })).toBeInTheDocument()
-    expect(screen.queryByRole('option', { name: '🛒 Super' })).not.toBeInTheDocument()
+    expect(screen.getByRole('option', { name: 'Nómina' })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: 'Super' })).not.toBeInTheDocument()
   })
 
   it('transferencia: pide cartera destino distinta', async () => {

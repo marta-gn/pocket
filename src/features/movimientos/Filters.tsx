@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { effectiveRange, presetRange, type RangePreset, type TxFilters } from '../../domain/txFilters'
-import { displayName } from '../../domain/text'
 import type { Category, Group, TxType, Wallet } from '../../domain/types'
 import { ui } from '../../components/ui'
 
@@ -77,7 +76,7 @@ export function Filters({ filters, onChange, today, wallets, groups, categories 
         <select aria-label="Cartera" className={select} value={filters.wallet ?? ''}
           onChange={(e) => onChange({ wallet: e.target.value || undefined })}>
           <option value="">Todas las carteras</option>
-          {wallets.map((w) => <option key={w.id} value={w.id}>{displayName(w)}</option>)}
+          {wallets.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
         </select>
         <select aria-label="Grupo" className={select} value={filters.group ?? ''}
           onChange={(e) => onChange({ group: e.target.value || undefined, category: undefined })}>
@@ -87,7 +86,7 @@ export function Filters({ filters, onChange, today, wallets, groups, categories 
         <select aria-label="Categoría" className={select} value={filters.category ?? ''}
           onChange={(e) => onChange({ category: e.target.value || undefined })}>
           <option value="">Todas las categorías</option>
-          {visibleCategories.map((c) => <option key={c.id} value={c.id}>{displayName(c)}</option>)}
+          {visibleCategories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <select aria-label="Tipo" className={select} value={filters.type ?? ''}
           onChange={(e) => onChange({ type: (e.target.value || undefined) as TxType | undefined })}>

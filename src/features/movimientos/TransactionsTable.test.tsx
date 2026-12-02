@@ -4,11 +4,11 @@ import { TransactionsTable } from './TransactionsTable'
 import type { Category, Transaction, Wallet } from '../../domain/types'
 
 const wallets: Wallet[] = [
-  { id: 'banco', name: 'Banco', emoji: '🏦', initial_balance_cents: 0, archived: false, sort_order: 0 },
-  { id: 'cash', name: 'Efectivo', emoji: '💶', initial_balance_cents: 0, archived: false, sort_order: 1 },
+  { id: 'banco', name: 'Banco', icon: 'account_balance', initial_balance_cents: 0, archived: false, sort_order: 0 },
+  { id: 'cash', name: 'Efectivo', icon: 'euro', initial_balance_cents: 0, archived: false, sort_order: 1 },
 ]
 const categories: Category[] = [
-  { id: 'super', group_id: 'ge', name: 'Super', emoji: '🛒', archived: false, sort_order: 0 },
+  { id: 'super', group_id: 'ge', name: 'Super', icon: 'shopping_cart', archived: false, sort_order: 0 },
 ]
 const tx = (p: Partial<Transaction>): Transaction => ({
   id: 't', date: '2026-03-05', amount_cents: 1250, type: 'expense', wallet_id: 'banco', transfer_wallet_id: null,
@@ -35,8 +35,8 @@ describe('TransactionsTable', () => {
     setup()
     const [, first, second] = screen.getAllByRole('row')
     const cells = within(first).getAllByRole('cell').map((c) => n(c.textContent))
-    expect(cells.slice(0, 5)).toEqual(['05/03/2026', '🛒 Super', 'pan', '🏦 Banco', '-12,50 €'])
-    expect(n(second.textContent)).toContain('🏦 Banco → 💶 Efectivo')
+    expect(cells.slice(0, 5)).toEqual(['05/03/2026', 'Super', 'pan', 'Banco', '-12,50 €'])
+    expect(n(second.textContent)).toContain('Banco → Efectivo')
     expect(within(second).getByTitle('Importado')).toBeInTheDocument()
   })
 

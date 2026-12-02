@@ -45,14 +45,14 @@ isOneToOne: false
                   ]
                 },"categories": {
                   Row: {
-                    "archived": boolean,"created_at": string,"emoji": string | null,"group_id": string,"id": string,"name": string,"sort_order": number,"user_id": string
+                    "archived": boolean,"created_at": string,"group_id": string,"icon": string | null,"id": string,"name": string,"sort_order": number,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived"?: boolean,"created_at"?: string,"emoji"?: string | null,"group_id": string,"id"?: string,"name": string,"sort_order"?: number,"user_id"?: string
+                    "archived"?: boolean,"created_at"?: string,"group_id": string,"icon"?: string | null,"id"?: string,"name": string,"sort_order"?: number,"user_id"?: string
                   }
                   Update: {
-                    "archived"?: boolean,"created_at"?: string,"emoji"?: string | null,"group_id"?: string,"id"?: string,"name"?: string,"sort_order"?: number,"user_id"?: string
+                    "archived"?: boolean,"created_at"?: string,"group_id"?: string,"icon"?: string | null,"id"?: string,"name"?: string,"sort_order"?: number,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -173,14 +173,14 @@ isOneToOne: false
                   ]
                 },"wallets": {
                   Row: {
-                    "archived": boolean,"created_at": string,"emoji": string | null,"id": string,"initial_balance_cents": number,"name": string,"sort_order": number,"user_id": string
+                    "archived": boolean,"created_at": string,"icon": string | null,"id": string,"initial_balance_cents": number,"name": string,"sort_order": number,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived"?: boolean,"created_at"?: string,"emoji"?: string | null,"id"?: string,"initial_balance_cents"?: number,"name": string,"sort_order"?: number,"user_id"?: string
+                    "archived"?: boolean,"created_at"?: string,"icon"?: string | null,"id"?: string,"initial_balance_cents"?: number,"name": string,"sort_order"?: number,"user_id"?: string
                   }
                   Update: {
-                    "archived"?: boolean,"created_at"?: string,"emoji"?: string | null,"id"?: string,"initial_balance_cents"?: number,"name"?: string,"sort_order"?: number,"user_id"?: string
+                    "archived"?: boolean,"created_at"?: string,"icon"?: string | null,"id"?: string,"initial_balance_cents"?: number,"name"?: string,"sort_order"?: number,"user_id"?: string
                   }
                   Relationships: [
                     

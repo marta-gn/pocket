@@ -54,7 +54,7 @@ export async function runImport({ rows, mappings, year, walletId, groups, catego
 
   // 2) New categories, unique by (group, normalized name).
   const categoryIdByKey = new Map<string, string>()
-  const toCreate: { key: string; group_id: string; name: string; emoji: string | null }[] = []
+  const toCreate: { key: string; group_id: string; name: string; icon: string | null }[] = []
   const targetGroupOf = (m: Extract<RowMapping, { action: 'new' }>) =>
     m.groupId ?? (m.newGroupName ? groupIdByKey.get(newGroupKey(m.newGroupName))?.id : undefined)
   for (const r of active) {
@@ -66,14 +66,14 @@ export async function runImport({ rows, mappings, year, walletId, groups, catego
     if (categoryIdByKey.has(key) || toCreate.some((c) => c.key === key)) continue
     const existing = categories.find((c) => c.group_id === groupId && normalize(c.name) === normalize(m.name))
     if (existing) categoryIdByKey.set(key, existing.id)
-    else toCreate.push({ key, group_id: groupId, name: m.name.trim(), emoji: m.emoji })
+    else toCreate.push({ key, group_id: groupId, name: m.name.trim(), icon: m.icon })
   }
   if (toCreate.length) {
     const sortByGroup = new Map<string, number>()
-    const rowsToInsert = toCreate.map(({ group_id, name, emoji }) => {
+    const rowsToInsert = toCreate.map(({ group_id, name, icon }) => {
       const sort = sortByGroup.get(group_id) ?? nextSort(categories.filter((c) => c.group_id === group_id))
       sortByGroup.set(group_id, sort + 1)
-      return { group_id, name, emoji, sort_order: sort }
+      return { group_id, name, icon, sort_order: sort }
     })
     const created = unwrap(await supabase.from('categories').insert(rowsToInsert).select('id, group_id, name'))
     for (const c of created) categoryIdByKey.set(`${c.group_id}|${normalize(c.name)}`, c.id)

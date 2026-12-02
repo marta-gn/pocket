@@ -30,18 +30,18 @@ describe('PivotTable', () => {
   it('filas de grupo, categorías y "Total {grupo}"', () => {
     setup()
     expect(screen.getByRole('rowheader', { name: 'Total Gastos vitales' })).toBeInTheDocument()
-    expect(screen.getByRole('rowheader', { name: '🏠 Alquiler' })).toBeInTheDocument()
+    expect(screen.getByRole('rowheader', { name: 'Alquiler' })).toBeInTheDocument()
   })
 
   it('importes con formato y celdas vacías en blanco', () => {
     setup()
-    expect(n(cell('🏠 Alquiler', 'Febrero').textContent)).toBe('800,00 €')
-    expect(n(cell('🏠 Alquiler', 'Marzo').textContent)).toBe('')
+    expect(n(cell('Alquiler', 'Febrero').textContent)).toBe('800,00 €')
+    expect(n(cell('Alquiler', 'Marzo').textContent)).toBe('')
   })
 
   it('total y media (meses transcurridos)', () => {
     setup('2026-02-15')
-    const c = cells(rowByHeader('🏠 Alquiler'))
+    const c = cells(rowByHeader('Alquiler'))
     expect(n(c[12].textContent)).toBe('1.600,00 €')
     expect(n(c[13].textContent)).toBe('800,00 €') // 1600 / 2 meses
   })
@@ -71,7 +71,7 @@ describe('PivotTable', () => {
 
   it('clic en celda de categoría -> categoría + mes', async () => {
     const onCellClick = setup()
-    await userEvent.click(cell('🏠 Alquiler', 'Enero'))
+    await userEvent.click(cell('Alquiler', 'Enero'))
     expect(onCellClick).toHaveBeenCalledWith({ categoryId: 'alquiler', from: '2026-01-01', to: '2026-01-31' })
   })
 
@@ -79,7 +79,7 @@ describe('PivotTable', () => {
     const onCellClick = setup()
     await userEvent.click(cell('Total Gastos vitales', 'Febrero'))
     expect(onCellClick).toHaveBeenLastCalledWith({ groupId: 'gv', from: '2026-02-01', to: '2026-02-28' })
-    await userEvent.click(cells(rowByHeader('🏠 Alquiler'))[12])
+    await userEvent.click(cells(rowByHeader('Alquiler'))[12])
     expect(onCellClick).toHaveBeenLastCalledWith({ categoryId: 'alquiler', from: '2026-01-01', to: '2026-12-31' })
   })
 })

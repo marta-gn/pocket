@@ -97,7 +97,7 @@ function seedLike() {
     ['Ocio', ['Tabaco', 'Ropa', 'Tecnología', 'Bizums', 'Regalos', 'Comer fuera / cervezas', 'Pedir a domicilio', 'Cafeterías', 'Fiesta', 'Conciertos', 'Cine', 'Viajes', 'Club de lectura', 'Casa']],
   ]
   const fxSeedCategories = seed.flatMap(([g, names]) => names.map((name, i) => ({
-    id: `${g}/${name}`, group_id: g, name, emoji: null, archived: false, sort_order: i,
+    id: `${g}/${name}`, group_id: g, name, icon: null, archived: false, sort_order: i,
   })))
   return { fxSeedGroups, fxSeedCategories }
 }

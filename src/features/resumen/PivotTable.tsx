@@ -2,7 +2,7 @@ import type { KeyboardEvent, ReactNode } from 'react'
 import type { Pivot } from '../../domain/pivot'
 import { MONTHS_ES, monthRange, monthsElapsed, yearRange } from '../../domain/dates'
 import { formatEUR, formatPercent } from '../../domain/money'
-import { displayName } from '../../domain/text'
+import { IconLabel } from '../../components/IconLabel'
 
 export type CellTarget =
   | { categoryId: string; from: string; to: string }
@@ -76,7 +76,7 @@ export function PivotTable({ pivot, year, today, onCellClick }: Props) {
             {rows.map(({ category, months, total }) => (
               <tr key={category.id} className={`bg-white ${category.archived ? 'text-slate-400' : ''}`}>
                 <th scope="row" className={`${stickyCol} bg-white px-3 py-1.5 text-left font-normal whitespace-nowrap`}>
-                  {displayName(category)}
+                  <IconLabel item={category} />
                 </th>
                 {months.map((cents, m) => (
                   <Cell key={m} cents={cents} className={monthCls(m)}

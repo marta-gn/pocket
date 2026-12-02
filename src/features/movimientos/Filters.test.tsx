@@ -14,11 +14,11 @@ const groups: Group[] = [
   { id: G2, name: 'Gastos', kind: 'expense', sort_order: 1 },
 ]
 const categories: Category[] = [
-  { id: C1, group_id: G1, name: 'Nómina', emoji: null, archived: false, sort_order: 0 },
-  { id: C2, group_id: G2, name: 'Luz', emoji: null, archived: false, sort_order: 0 },
+  { id: C1, group_id: G1, name: 'Nómina', icon: null, archived: false, sort_order: 0 },
+  { id: C2, group_id: G2, name: 'Luz', icon: null, archived: false, sort_order: 0 },
 ]
 const wallets: Wallet[] = [
-  { id: '00000000-0000-0000-0000-0000000000b1', name: 'Banco', emoji: null, initial_balance_cents: 0, archived: false, sort_order: 0 },
+  { id: '00000000-0000-0000-0000-0000000000b1', name: 'Banco', icon: null, initial_balance_cents: 0, archived: false, sort_order: 0 },
 ]
 
 function setup(initial: TxFilters = {}) {

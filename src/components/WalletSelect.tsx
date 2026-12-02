@@ -1,4 +1,3 @@
-import { displayName } from '../domain/text'
 import type { SelectHTMLAttributes } from 'react'
 import type { Wallet } from '../domain/types'
 
@@ -19,7 +18,7 @@ export function WalletSelect({ wallets, value, onChange, placeholder = 'Carteraâ
     >
       <option value="" disabled>{placeholder}</option>
       {wallets.filter((w) => !w.archived || w.id === value).map((w) => (
-        <option key={w.id} value={w.id}>{displayName(w)}</option>
+        <option key={w.id} value={w.id}>{w.name}</option>
       ))}
     </select>
   )

@@ -9,10 +9,10 @@ const groups: Group[] = [
   { id: 'g3', name: 'Vacío', kind: 'expense', sort_order: 2 },
 ]
 const categories: Category[] = [
-  { id: 'c1', group_id: 'g1', name: 'Nómina', emoji: '💼', archived: false, sort_order: 0 },
-  { id: 'c2', group_id: 'g2', name: 'Alquiler', emoji: '🏠', archived: false, sort_order: 0 },
-  { id: 'c3', group_id: 'g2', name: 'Luz', emoji: '💡', archived: false, sort_order: 1 },
-  { id: 'c4', group_id: 'g2', name: 'Viejo', emoji: null, archived: true, sort_order: 2 },
+  { id: 'c1', group_id: 'g1', name: 'Nómina', icon: 'work', archived: false, sort_order: 0 },
+  { id: 'c2', group_id: 'g2', name: 'Alquiler', icon: 'home', archived: false, sort_order: 0 },
+  { id: 'c3', group_id: 'g2', name: 'Luz', icon: 'lightbulb', archived: false, sort_order: 1 },
+  { id: 'c4', group_id: 'g2', name: 'Viejo', icon: null, archived: true, sort_order: 2 },
 ]
 
 const m = vi.hoisted(() => ({
@@ -54,7 +54,7 @@ describe('CategoriasPage', () => {
 
   it('sube una categoría intercambiando el orden', async () => {
     render(<CategoriasPage />)
-    await userEvent.click(within(row('💡 Luz')).getByRole('button', { name: 'Subir' }))
+    await userEvent.click(within(row('Luz')).getByRole('button', { name: 'Subir' }))
     expect(m.reorderCategories).toHaveBeenCalledWith(['c3', 'c2'])
   })
 
@@ -66,30 +66,30 @@ describe('CategoriasPage', () => {
 
   it('mueve una categoría a otro grupo', async () => {
     render(<CategoriasPage />)
-    await userEvent.selectOptions(within(row('💡 Luz')).getByLabelText('Grupo'), 'g3')
+    await userEvent.selectOptions(within(row('Luz')).getByLabelText('Grupo'), 'g3')
     expect(m.upsertCategory).toHaveBeenCalledWith(expect.objectContaining({ id: 'c3', group_id: 'g3' }))
   })
 
   it('archiva una categoría', async () => {
     render(<CategoriasPage />)
-    await userEvent.click(within(row('💡 Luz')).getByRole('button', { name: 'Archivar' }))
+    await userEvent.click(within(row('Luz')).getByRole('button', { name: 'Archivar' }))
     expect(m.upsertCategory).toHaveBeenCalledWith(expect.objectContaining({ id: 'c3', archived: true }))
   })
 
   it('renombra una categoría desde el modal', async () => {
     render(<CategoriasPage />)
-    await userEvent.click(within(row('💡 Luz')).getByRole('button', { name: 'Editar' }))
+    await userEvent.click(within(row('Luz')).getByRole('button', { name: 'Editar' }))
     const dialog = within(screen.getByRole('dialog'))
     await userEvent.clear(dialog.getByLabelText('Nombre'))
     await userEvent.type(dialog.getByLabelText('Nombre'), 'Electricidad')
     await userEvent.click(dialog.getByRole('button', { name: 'Guardar' }))
-    expect(m.upsertCategory).toHaveBeenCalledWith(expect.objectContaining({ id: 'c3', name: 'Electricidad', emoji: '💡', group_id: 'g2' }))
+    expect(m.upsertCategory).toHaveBeenCalledWith(expect.objectContaining({ id: 'c3', name: 'Electricidad', icon: 'lightbulb', group_id: 'g2' }))
   })
 
   it('al borrar una categoría con movimientos sugiere archivarla', async () => {
     m.deleteCategory.mockRejectedValue(new DbError('fk', PG_FK_VIOLATION))
     render(<CategoriasPage />)
-    await userEvent.click(within(row('💡 Luz')).getByRole('button', { name: 'Eliminar' }))
+    await userEvent.click(within(row('Luz')).getByRole('button', { name: 'Eliminar' }))
     expect(await screen.findByText('Tiene movimientos: archívala en su lugar')).toBeInTheDocument()
   })
 
@@ -106,7 +106,7 @@ describe('CategoriasPage', () => {
     const dialog = within(screen.getByRole('dialog'))
     await userEvent.type(dialog.getByLabelText('Nombre'), 'Gas')
     await userEvent.click(dialog.getByRole('button', { name: 'Guardar' }))
-    expect(m.upsertCategory).toHaveBeenCalledWith({ name: 'Gas', emoji: null, group_id: 'g2', sort_order: 3 })
+    expect(m.upsertCategory).toHaveBeenCalledWith({ name: 'Gas', icon: null, group_id: 'g2', sort_order: 3 })
   })
 
   it('crea un grupo nuevo', async () => {

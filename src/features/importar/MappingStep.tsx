@@ -1,9 +1,9 @@
 import { useExistingImportCount } from '../../api/import'
 import { ui } from '../../components/ui'
+import { iconFromEmoji } from '../../domain/icons'
 import { summarizeImport, type ParsedRow, type RowMapping } from '../../domain/excelImport'
 import { formatEUR } from '../../domain/money'
 import { bySortOrder } from '../../domain/order'
-import { displayName } from '../../domain/text'
 import type { Category, Group } from '../../domain/types'
 
 interface Props {
@@ -93,7 +93,7 @@ function MappingRow({ row, mappings, suggestions, onMappingChange, categories, g
     // Default group for a new category: the one of the category it was mapped to, else the last expense group.
     const fromCat = mapping.action === 'existing' ? categories.find((c) => c.id === mapping.categoryId)?.group_id : undefined
     const group = (fromCat && groupById.get(fromCat)) || sortedGroups.filter((g) => g.kind === 'expense').at(-1)
-    set({ action: 'new', name: row.name, emoji: row.emoji, groupId: group?.id ?? null, kind: group?.kind ?? 'expense' })
+    set({ action: 'new', name: row.name, icon: iconFromEmoji(row.emoji), groupId: group?.id ?? null, kind: group?.kind ?? 'expense' })
   }
 
   // A brand-new group can be chosen only if autoMatch proposed one (from the sheet's "Total X" row).
@@ -102,7 +102,7 @@ function MappingRow({ row, mappings, suggestions, onMappingChange, categories, g
     if (mapping.action !== 'new') return
     if (value === NEW_GROUP && suggestion?.action === 'new') return set({ ...mapping, groupId: null, newGroupName, kind: suggestion.kind })
     const g = groupById.get(value.slice(2))
-    if (g) set({ action: 'new', name: mapping.name, emoji: mapping.emoji, groupId: g.id, kind: g.kind })
+    if (g) set({ action: 'new', name: mapping.name, icon: mapping.icon, groupId: g.id, kind: g.kind })
   }
 
   return (
@@ -121,7 +121,7 @@ function MappingRow({ row, mappings, suggestions, onMappingChange, categories, g
           {sortedGroups.map((g) => (
             <optgroup key={g.id} label={g.name}>
               {categories.filter((c) => c.group_id === g.id && (!c.archived || actionValue === `cat:${c.id}`)).sort(bySortOrder).map((c) => (
-                <option key={c.id} value={`cat:${c.id}`}>{displayName(c)}</option>
+                <option key={c.id} value={`cat:${c.id}`}>{c.name}</option>
               ))}
             </optgroup>
           ))}

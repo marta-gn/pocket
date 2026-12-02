@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { displayName, normalize, splitEmoji } from './text'
+import { normalize, splitEmoji } from './text'
 
 describe('text', () => {
   it('normalize', () => expect(normalize('  Psicóloga ')).toBe('psicologa'))
@@ -11,7 +11,3 @@ describe('text', () => {
   it('splitEmoji with variation selector', () => expect(splitEmoji('❤️ Regalos').emoji).toBe('❤️'))
 })
 
-describe('displayName', () => {
-  it('con emoji', () => expect(displayName({ emoji: '🏦', name: 'Banco' })).toBe('🏦 Banco'))
-  it('sin emoji', () => expect(displayName({ emoji: null, name: 'Banco' })).toBe('Banco'))
-})

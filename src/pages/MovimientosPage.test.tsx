@@ -9,10 +9,10 @@ const C2 = '00000000-0000-0000-0000-0000000000c2'
 const W = '00000000-0000-0000-0000-0000000000b1'
 const groups: Group[] = [{ id: G, name: 'Gastos', kind: 'expense', sort_order: 0 }]
 const categories: Category[] = [
-  { id: C, group_id: G, name: 'Super', emoji: '🛒', archived: false, sort_order: 0 },
-  { id: C2, group_id: G, name: 'Luz', emoji: '💡', archived: false, sort_order: 1 },
+  { id: C, group_id: G, name: 'Super', icon: 'shopping_cart', archived: false, sort_order: 0 },
+  { id: C2, group_id: G, name: 'Luz', icon: 'lightbulb', archived: false, sort_order: 1 },
 ]
-const wallets: Wallet[] = [{ id: W, name: 'Banco', emoji: '🏦', initial_balance_cents: 0, archived: false, sort_order: 0 }]
+const wallets: Wallet[] = [{ id: W, name: 'Banco', icon: 'account_balance', initial_balance_cents: 0, archived: false, sort_order: 0 }]
 const row: Transaction = {
   id: 't1', date: '2026-01-15', amount_cents: 1000, type: 'expense', wallet_id: W, transfer_wallet_id: null,
   category_id: C, note: 'pan', recurring_rule_id: null, import_batch_id: null, created_at: '',

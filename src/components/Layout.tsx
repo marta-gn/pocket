@@ -1,22 +1,25 @@
 import { useState } from "react";
 import { NavLink, Outlet } from "react-router";
 import { useAuth } from "../auth/context";
+import { ThemeToggle } from "../theme/ThemeToggle";
+import { Icon } from "./Icon";
+import type { IconName } from "./iconFont";
 
 interface NavItem {
   to: string;
   label: string;
   short: string;
-  icon: string;
+  icon: IconName;
 }
 
 const NAV: NavItem[] = [
-  { to: "/", label: "Resumen del mes", short: "Inicio", icon: "📊" },
-  { to: "/movimientos", label: "Movimientos", short: "Movim.", icon: "💸" },
-  { to: "/resumen", label: "Resumen anual", short: "Anual", icon: "📅" },
-  { to: "/carteras", label: "Carteras", short: "Carteras", icon: "👛" },
-  { to: "/categorias", label: "Categorías", short: "Categorías", icon: "🏷️" },
-  { to: "/presupuestos", label: "Presupuestos", short: "Presup.", icon: "🎯" },
-  { to: "/importar", label: "Importar", short: "Importar", icon: "📥" },
+  { to: "/", label: "Resumen del mes", short: "Inicio", icon: "dashboard" },
+  { to: "/movimientos", label: "Movimientos", short: "Movim.", icon: "receipt_long" },
+  { to: "/resumen", label: "Resumen anual", short: "Anual", icon: "calendar_month" },
+  { to: "/carteras", label: "Carteras", short: "Carteras", icon: "account_balance_wallet" },
+  { to: "/categorias", label: "Categorías", short: "Categorías", icon: "sell" },
+  { to: "/presupuestos", label: "Presupuestos", short: "Presup.", icon: "savings" },
+  { to: "/importar", label: "Importar", short: "Importar", icon: "upload_file" },
 ];
 const MOBILE_MAIN = NAV.slice(0, 4);
 const MOBILE_MORE = NAV.slice(4);
@@ -46,12 +49,19 @@ export function Layout() {
               end={item.to === "/"}
               className={sideLink}
             >
-              <span aria-hidden>{item.icon}</span>
-              {item.label}
+              {({ isActive }) => (
+                <>
+                  <Icon name={item.icon} filled={isActive} className="text-xl" />
+                  {item.label}
+                </>
+              )}
             </NavLink>
           ))}
         </nav>
         <div className="border-t border-slate-200 pt-3">
+          <div className="mb-3 px-1">
+            <ThemeToggle />
+          </div>
           <p className="truncate px-3 text-xs text-slate-500">
             {session?.user.email}
           </p>
@@ -82,10 +92,12 @@ export function Layout() {
             className={barLink}
             onClick={() => setMoreOpen(false)}
           >
-            <span aria-hidden className="text-lg">
-              {item.icon}
-            </span>
-            {item.short}
+            {({ isActive }) => (
+              <>
+                <Icon name={item.icon} filled={isActive} className="text-2xl" />
+                {item.short}
+              </>
+            )}
           </NavLink>
         ))}
         <button
@@ -94,9 +106,7 @@ export function Layout() {
           onClick={() => setMoreOpen((o) => !o)}
           className="flex flex-1 flex-col items-center gap-0.5 py-2 text-xs text-slate-500"
         >
-          <span aria-hidden className="text-lg">
-            ⋯
-          </span>
+          <Icon name="more_horiz" className="text-2xl" />
           Más
         </button>
       </nav>
@@ -110,10 +120,17 @@ export function Layout() {
               className={sideLink}
               onClick={() => setMoreOpen(false)}
             >
-              <span aria-hidden>{item.icon}</span>
-              {item.label}
+              {({ isActive }) => (
+                <>
+                  <Icon name={item.icon} filled={isActive} className="text-xl" />
+                  {item.label}
+                </>
+              )}
             </NavLink>
           ))}
+          <div className="my-2 px-1">
+            <ThemeToggle />
+          </div>
           <button
             type="button"
             onClick={() => void signOut()}

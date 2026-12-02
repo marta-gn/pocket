@@ -18,12 +18,12 @@ export function useCategories() {
     queryKey: qk.categories,
     queryFn: async (): Promise<Category[]> =>
       unwrap(await supabase.from('categories')
-        .select('id, group_id, name, emoji, archived, sort_order').order('sort_order').order('name')),
+        .select('id, group_id, name, icon, archived, sort_order').order('sort_order').order('name')),
   })
 }
 
 export type GroupInput = Pick<Group, 'name' | 'kind'> & Partial<Pick<Group, 'id' | 'sort_order'>>
-export type CategoryInput = Pick<Category, 'group_id' | 'name' | 'emoji'> &
+export type CategoryInput = Pick<Category, 'group_id' | 'name' | 'icon'> &
   Partial<Pick<Category, 'id' | 'archived' | 'sort_order'>>
 
 function useInvalidateCatalog() {

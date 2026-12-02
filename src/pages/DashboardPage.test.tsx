@@ -43,15 +43,15 @@ describe('DashboardPage', () => {
     renderAt('/')
     expect(screen.getByText('Febrero 2026')).toBeInTheDocument()
     expect(n(screen.getByRole('group', { name: 'Gastos' }).textContent)).toContain('905,00 €')
-    expect(n(screen.getByText(/💡 Luz:/).textContent)).toContain('💡 Luz: 75,00 € de 70,00 € (107 %)')
+    expect(n(screen.getByRole('progressbar', { name: /^Luz:/ }).closest('li')!.textContent)).toContain('Luz: 75,00 € de 70,00 € (107 %)')
   })
 
   it('pasa al donut los gastos del mes y a los gráficos la serie del año', () => {
     renderAt('/?month=2026-01')
     expect(m.donut).toHaveBeenLastCalledWith(expect.objectContaining({
       slices: [
-        { categoryId: 'alquiler', name: 'Alquiler', emoji: '🏠', cents: 80000 },
-        { categoryId: 'luz', name: 'Luz', emoji: '💡', cents: 6000 },
+        { categoryId: 'alquiler', name: 'Alquiler', icon: 'home', cents: 80000 },
+        { categoryId: 'luz', name: 'Luz', icon: 'lightbulb', cents: 6000 },
       ],
     }))
     expect(m.bars.mock.lastCall![0].series[1].gastos).toBe(90500)

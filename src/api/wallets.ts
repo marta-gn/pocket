@@ -4,7 +4,7 @@ import type { Wallet, WalletTotals } from '../domain/types'
 import { invalidateMoney, qk } from './keys'
 import { unwrap } from './errors'
 
-const WALLET_COLS = 'id, name, emoji, initial_balance_cents, archived, sort_order'
+const WALLET_COLS = 'id, name, icon, initial_balance_cents, archived, sort_order'
 
 export function useWallets() {
   return useQuery({
@@ -32,7 +32,7 @@ export function useWalletTotals() {
   })
 }
 
-export type WalletInput = Pick<Wallet, 'name' | 'emoji' | 'initial_balance_cents'> &
+export type WalletInput = Pick<Wallet, 'name' | 'icon' | 'initial_balance_cents'> &
   Partial<Pick<Wallet, 'id' | 'archived' | 'sort_order'>>
 
 export function useUpsertWallet() {

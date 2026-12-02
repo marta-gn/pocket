@@ -22,10 +22,10 @@ const groups: Group[] = [
   { id: 'gs', name: 'Suscripciones', kind: 'expense', sort_order: 2 },
 ]
 const categories: Category[] = [
-  { id: 'nomina', group_id: 'gi', name: 'Nómina', emoji: '💼', archived: false, sort_order: 0 },
-  { id: 'biz-ocio', group_id: 'go', name: 'Bizums', emoji: '📲', archived: false, sort_order: 3 },
-  { id: 'biz-ing', group_id: 'gi', name: 'Bizums', emoji: '📲', archived: false, sort_order: 1 },
-  { id: 'psico', group_id: 'gv', name: 'Psicóloga', emoji: '🧠', archived: false, sort_order: 8 },
+  { id: 'nomina', group_id: 'gi', name: 'Nómina', icon: 'work', archived: false, sort_order: 0 },
+  { id: 'biz-ocio', group_id: 'go', name: 'Bizums', icon: 'send_to_mobile', archived: false, sort_order: 3 },
+  { id: 'biz-ing', group_id: 'gi', name: 'Bizums', icon: 'send_to_mobile', archived: false, sort_order: 1 },
+  { id: 'psico', group_id: 'gv', name: 'Psicóloga', icon: 'psychology', archived: false, sort_order: 8 },
 ]
 
 describe('parseCellAmount', () => {
@@ -116,14 +116,14 @@ describe('autoMatch', () => {
   it('nombre repetido: usa el grupo de la pista', () => expect(at('Bizums')).toEqual({ action: 'existing', categoryId: 'biz-ing' }))
   it('ignora acentos', () => expect(at('Psicologa')).toEqual({ action: 'existing', categoryId: 'psico' }))
   it('nueva en el grupo de la pista', () =>
-    expect(at('Alquiler')).toEqual({ action: 'new', name: 'Alquiler', emoji: '🏠', groupId: 'gv', kind: 'expense' }))
+    expect(at('Alquiler')).toEqual({ action: 'new', name: 'Alquiler', icon: 'home', groupId: 'gv', kind: 'expense' }))
   it('sin pista: último grupo de gasto', () =>
-    expect(at('HBO')).toEqual({ action: 'new', name: 'HBO', emoji: '📺', groupId: 'go', kind: 'expense' }))
+    expect(at('HBO')).toEqual({ action: 'new', name: 'HBO', icon: 'tv', groupId: 'go', kind: 'expense' }))
 
   it('pista sin grupo existente: grupo nuevo con su tipo', () => {
     const s = parseMatrix([M[1], ['Dividendos', 10, ...Array(11).fill(null)], ['Total Otros ingresos', 10]])
     expect(autoMatch(s.rows, categories, groups)[0]).toEqual({
-      action: 'new', name: 'Dividendos', emoji: null, groupId: null, newGroupName: 'Otros ingresos', kind: 'income',
+      action: 'new', name: 'Dividendos', icon: null, groupId: null, newGroupName: 'Otros ingresos', kind: 'income',
     })
   })
 
@@ -181,7 +181,7 @@ describe('hoja sin filas Total (formato 2026)', () => {
     { id: 'gs', name: 'Suscripciones', kind: 'expense', sort_order: 2 },
     { id: 'go', name: 'Ocio y estilo de vida', kind: 'expense', sort_order: 3 },
   ]
-  const c = (id: string, group_id: string, name: string): Category => ({ id, group_id, name, emoji: null, archived: false, sort_order: 0 })
+  const c = (id: string, group_id: string, name: string): Category => ({ id, group_id, name, icon: null, archived: false, sort_order: 0 })
   const cats26: Category[] = [
     c('nomina', 'gi', 'Nómina'), c('biz-ing', 'gi', 'Bizums'),
     c('alquiler', 'gv', 'Alquiler'), c('luz', 'gv', 'Luz'), c('gatas', 'gv', 'Gatas'),
@@ -205,13 +205,13 @@ describe('hoja sin filas Total (formato 2026)', () => {
   })
 
   it('categorías nuevas van al grupo de la fila anterior resuelta', () => {
-    expect(mapping[byName('Gimnasio')]).toEqual({ action: 'new', name: 'Gimnasio', emoji: '🏋🏻', groupId: 'go', kind: 'expense' })
-    expect(mapping[byName('Otros')]).toEqual({ action: 'new', name: 'Otros', emoji: '👤', groupId: 'go', kind: 'expense' })
+    expect(mapping[byName('Gimnasio')]).toEqual({ action: 'new', name: 'Gimnasio', icon: 'fitness_center', groupId: 'go', kind: 'expense' })
+    expect(mapping[byName('Otros')]).toEqual({ action: 'new', name: 'Otros', icon: null, groupId: 'go', kind: 'expense' })
   })
 
   it('sin vecina anterior resuelta, usa la siguiente', () => {
     const s = parseMatrix([H, r('🪙 Orfandad', 39.5), r('💰 Nómina', 713.22)])
-    expect(autoMatch(s.rows, cats26, groups26)[0]).toEqual({ action: 'new', name: 'Orfandad', emoji: '🪙', groupId: 'gi', kind: 'income' })
+    expect(autoMatch(s.rows, cats26, groups26)[0]).toEqual({ action: 'new', name: 'Orfandad', icon: null, groupId: 'gi', kind: 'income' })
   })
 })
 
@@ -220,9 +220,9 @@ describe('summarizeImport', () => {
   const mappings: Record<number, RowMapping> = {
     [rows[0].rowIndex]: { action: 'existing', categoryId: 'nomina' },          // income 2100+2100+2100
     [rows[1].rowIndex]: { action: 'skip' },
-    [rows[2].rowIndex]: { action: 'new', name: 'Alquiler', emoji: '🏠', groupId: 'gv', kind: 'expense' }, // 800×3
-    [rows[3].rowIndex]: { action: 'new', name: 'Psico', emoji: null, groupId: null, newGroupName: 'Salud', kind: 'expense' }, // 1402,50
-    [rows[4].rowIndex]: { action: 'new', name: 'HBO', emoji: null, groupId: null, newGroupName: 'salud ', kind: 'expense' }, // 9,99×2
+    [rows[2].rowIndex]: { action: 'new', name: 'Alquiler', icon: 'home', groupId: 'gv', kind: 'expense' }, // 800×3
+    [rows[3].rowIndex]: { action: 'new', name: 'Psico', icon: null, groupId: null, newGroupName: 'Salud', kind: 'expense' }, // 1402,50
+    [rows[4].rowIndex]: { action: 'new', name: 'HBO', icon: null, groupId: null, newGroupName: 'salud ', kind: 'expense' }, // 9,99×2
   }
 
   it('cuenta movimientos, importes por tipo y altas', () => {

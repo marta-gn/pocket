@@ -45,7 +45,7 @@ describe('ResumenPage', () => {
 
   it('clic en una celda navega a Movimientos filtrado', async () => {
     const router = renderAt('/resumen?year=2026')
-    const row = screen.getByRole('rowheader', { name: '🏠 Alquiler' }).closest('tr')!
+    const row = screen.getByRole('rowheader', { name: 'Alquiler' }).closest('tr')!
     await userEvent.click(row.querySelectorAll('td')[1]) // Febrero
     expect(screen.getByTestId('mov')).toBeInTheDocument()
     expect(router.state.location.search).toBe('?from=2026-02-01&to=2026-02-28&category=alquiler')

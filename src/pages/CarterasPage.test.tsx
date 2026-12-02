@@ -4,9 +4,9 @@ import type { Wallet, WalletTotals } from '../domain/types'
 import { DbError, PG_FK_VIOLATION } from '../api/errors'
 
 const wallets: Wallet[] = [
-  { id: 'w1', name: 'Banco', emoji: '🏦', initial_balance_cents: 100000, archived: false, sort_order: 0 },
-  { id: 'w2', name: 'Efectivo', emoji: '💶', initial_balance_cents: 5000, archived: false, sort_order: 1 },
-  { id: 'w3', name: 'Antigua', emoji: null, initial_balance_cents: 99900, archived: true, sort_order: 2 },
+  { id: 'w1', name: 'Banco', icon: 'account_balance', initial_balance_cents: 100000, archived: false, sort_order: 0 },
+  { id: 'w2', name: 'Efectivo', icon: 'euro', initial_balance_cents: 5000, archived: false, sort_order: 1 },
+  { id: 'w3', name: 'Antigua', icon: null, initial_balance_cents: 99900, archived: true, sort_order: 2 },
 ]
 const totals: WalletTotals[] = [
   { wallet_id: 'w1', income_cents: 20000, expense_cents: 5000, transfer_out_cents: 1000, transfer_in_cents: 0 },
@@ -41,7 +41,7 @@ describe('CarterasPage', () => {
     render(<CarterasPage />)
     // Banco 1000 + 200 - 50 - 10 = 1140 ; Efectivo 50 + 10 = 60 ; total 1200
     expect(n(screen.getByTestId('patrimonio').textContent)).toBe('1.200,00 €')
-    const banco = screen.getByRole('article', { name: '🏦 Banco' })
+    const banco = screen.getByRole('article', { name: 'Banco' })
     expect(n(within(banco).getByTestId('balance').textContent)).toBe('1.140,00 €')
     expect(screen.queryByRole('article', { name: 'Antigua' })).not.toBeInTheDocument()
   })
@@ -52,14 +52,24 @@ describe('CarterasPage', () => {
     await userEvent.type(screen.getByLabelText('Nombre'), 'Revolut')
     await userEvent.type(screen.getByLabelText('Saldo inicial'), '250,5')
     await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
-    expect(mocks.upsert).toHaveBeenCalledWith({ name: 'Revolut', emoji: null, initial_balance_cents: 25050 })
+    expect(mocks.upsert).toHaveBeenCalledWith({ name: 'Revolut', icon: null, initial_balance_cents: 25050 })
+  })
+
+  it('el modal ofrece los iconos de carteras y guarda el elegido', async () => {
+    render(<CarterasPage />)
+    await userEvent.click(screen.getByRole('button', { name: 'Nueva cartera' }))
+    await userEvent.type(screen.getByLabelText('Nombre'), 'Binance')
+    expect(screen.queryByRole('option', { name: 'Supermercado' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('option', { name: 'Cripto' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+    expect(mocks.upsert).toHaveBeenCalledWith({ name: 'Binance', icon: 'currency_bitcoin', initial_balance_cents: 0 })
   })
 
   it('al borrar una cartera con movimientos sugiere archivarla', async () => {
     mocks.del.mockRejectedValue(new DbError('fk', PG_FK_VIOLATION))
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     render(<CarterasPage />)
-    const banco = screen.getByRole('article', { name: '🏦 Banco' })
+    const banco = screen.getByRole('article', { name: 'Banco' })
     await userEvent.click(within(banco).getByRole('button', { name: 'Eliminar' }))
     expect(await screen.findByText('Tiene movimientos: archívala en su lugar')).toBeInTheDocument()
   })

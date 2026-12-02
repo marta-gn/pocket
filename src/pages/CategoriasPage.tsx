@@ -4,9 +4,9 @@ import {
 } from '../api/categories'
 import { isFkViolation, isUniqueViolation } from '../api/errors'
 import { bySortOrder, moveItem } from '../domain/order'
-import { displayName } from '../domain/text'
 import type { Category, Group, GroupKind } from '../domain/types'
-import { EmojiInput } from '../components/EmojiInput'
+import { IconLabel } from '../components/IconLabel'
+import { IconPicker } from '../components/IconPicker'
 import { Modal } from '../components/Modal'
 import { ui } from '../components/ui'
 
@@ -44,7 +44,7 @@ export default function CategoriasPage() {
   }
 
   const saveCategory = (c: Category, patch: Partial<Category>) =>
-    run(() => upsertCategory.mutateAsync({ id: c.id, group_id: c.group_id, name: c.name, emoji: c.emoji, ...patch }),
+    run(() => upsertCategory.mutateAsync({ id: c.id, group_id: c.group_id, name: c.name, icon: c.icon, ...patch }),
       'No se pudo guardar la categoría')
 
   return (
@@ -90,8 +90,8 @@ export default function CategoriasPage() {
 
             <ul className="divide-y divide-slate-100">
               {visible.map((c) => (
-                <li key={c.id} aria-label={displayName(c)} className={`flex flex-wrap items-center gap-2 px-4 py-2 ${c.archived ? 'opacity-50' : ''}`}>
-                  <span className="min-w-0 flex-1 truncate">{displayName(c)}</span>
+                <li key={c.id} aria-label={c.name} className={`flex flex-wrap items-center gap-2 px-4 py-2 ${c.archived ? 'opacity-50' : ''}`}>
+                  <IconLabel item={c} className="flex-1" />
                   {c.archived && <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">Archivada</span>}
                   <select aria-label="Grupo" value={c.group_id} className={`${ui.input} py-1 text-sm`}
                     onChange={(e) => void saveCategory(c, { group_id: e.target.value })}>
@@ -193,7 +193,7 @@ function CategoryForm({ category, groupId, nextSortOrder, onDone }: {
 }) {
   const upsert = useUpsertCategory()
   const [name, setName] = useState(category?.name ?? '')
-  const [emoji, setEmoji] = useState<string | null>(category?.emoji ?? null)
+  const [icon, setIcon] = useState<string | null>(category?.icon ?? null)
   const [error, setError] = useState<string | null>(null)
 
   async function onSubmit(e: FormEvent) {
@@ -203,8 +203,8 @@ function CategoryForm({ category, groupId, nextSortOrder, onDone }: {
     setError(null)
     try {
       await upsert.mutateAsync(category
-        ? { id: category.id, group_id: category.group_id, name: trimmed, emoji }
-        : { name: trimmed, emoji, group_id: groupId, sort_order: nextSortOrder })
+        ? { id: category.id, group_id: category.group_id, name: trimmed, icon }
+        : { name: trimmed, icon, group_id: groupId, sort_order: nextSortOrder })
       onDone()
     } catch (err) {
       setError(isUniqueViolation(err) ? 'Ya existe una categoría con ese nombre en el grupo' : 'No se pudo guardar')
@@ -213,13 +213,11 @@ function CategoryForm({ category, groupId, nextSortOrder, onDone }: {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <div className="flex items-end gap-3">
-        <EmojiInput value={emoji} onChange={setEmoji} />
-        <label className={`${ui.label} flex-1`}>
-          <span className={ui.labelText}>Nombre</span>
-          <input className={`${ui.input} w-full`} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
-        </label>
-      </div>
+      <label className={ui.label}>
+        <span className={ui.labelText}>Nombre</span>
+        <input className={`${ui.input} w-full`} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+      </label>
+      <IconPicker value={icon} onChange={setIcon} />
       {error && <p role="alert" className={ui.error}>{error}</p>}
       <div className="flex justify-end gap-2">
         <button type="button" className={ui.btnSecondary} onClick={onDone}>Cancelar</button>

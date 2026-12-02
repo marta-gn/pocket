@@ -1,5 +1,4 @@
 import { bySortOrder } from '../domain/order'
-import { displayName } from '../domain/text'
 import type { SelectHTMLAttributes } from 'react'
 import type { Category, Group, GroupKind } from '../domain/types'
 
@@ -30,7 +29,7 @@ export function CategorySelect({ groups, categories, value, onChange, kind, plac
         return (
           <optgroup key={g.id} label={g.name}>
             {options.map((c) => (
-              <option key={c.id} value={c.id}>{displayName(c)}</option>
+              <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </optgroup>
         )

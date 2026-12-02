@@ -35,21 +35,21 @@ describe('KpiCards', () => {
 })
 
 describe('BudgetWarnings', () => {
-  const line = (id: string, name: string, emoji: string | null, limit: number, spent: number): BudgetLine => ({
-    category: { id, group_id: 'g', name, emoji, archived: false, sort_order: 0 }, limit, spent, status: budgetStatus(limit, spent),
+  const line = (id: string, name: string, icon: string | null, limit: number, spent: number): BudgetLine => ({
+    category: { id, group_id: 'g', name, icon, archived: false, sort_order: 0 }, limit, spent, status: budgetStatus(limit, spent),
   })
 
   it('lista solo avisos y excesos con enlace a presupuestos', () => {
     render(<MemoryRouter><BudgetWarnings lines={[
-      line('a', 'Supermercado', '🛒', 40000, 41200),
-      line('b', 'Luz', '💡', 10000, 8500),
-      line('c', 'Ropa', '👕', 10000, 1000),
+      line('a', 'Supermercado', 'shopping_cart', 40000, 41200),
+      line('b', 'Luz', 'lightbulb', 10000, 8500),
+      line('c', 'Ropa', 'checkroom', 10000, 1000),
       { ...line('d', 'Sin', null, 0, 0), limit: null, status: null },
     ]} /></MemoryRouter>)
     const items = screen.getAllByRole('listitem').map((li) => n(li.textContent))
     expect(items).toEqual([
-      expect.stringContaining('🛒 Supermercado: 412,00 € de 400,00 € (103 %)'),
-      expect.stringContaining('💡 Luz: 85,00 € de 100,00 € (85 %)'),
+      expect.stringContaining('Supermercado: 412,00 € de 400,00 € (103 %)'),
+      expect.stringContaining('Luz: 85,00 € de 100,00 € (85 %)'),
     ])
     expect(screen.getByRole('link', { name: 'Ver presupuestos' })).toHaveAttribute('href', '/presupuestos')
   })
@@ -64,11 +64,11 @@ describe('ExpensesLegend', () => {
   it('lista categorías con importe y porcentaje; clic filtra (excepto Otros)', async () => {
     const onSelect = vi.fn()
     render(<ExpensesLegend onSelect={onSelect} slices={[
-      { categoryId: 'alq', name: 'Alquiler', emoji: '🏠', cents: 80000, color: '#257de0' },
-      { categoryId: null, name: 'Otros', emoji: null, cents: 20000, color: '#9ca3af' },
+      { categoryId: 'alq', name: 'Alquiler', icon: 'home', cents: 80000, color: '#257de0' },
+      { categoryId: null, name: 'Otros', icon: null, cents: 20000, color: '#9ca3af' },
     ]} />)
     const rows = screen.getAllByRole('listitem').map((li) => n(li.textContent))
-    expect(rows[0]).toContain('🏠 Alquiler')
+    expect(rows[0]).toContain('Alquiler')
     expect(rows[0]).toContain('800,00 €')
     expect(rows[0]).toContain('80 %')
     await userEvent.click(screen.getByRole('button', { name: /Alquiler/ }))
@@ -80,8 +80,8 @@ describe('ExpensesLegend', () => {
 describe('ExpensesDonut', () => {
   it('el centro muestra el total y, al pasar por una categoría, esa categoría', async () => {
     render(<ExpensesDonut onSelect={vi.fn()} slices={[
-      { categoryId: 'alq', name: 'Alquiler', emoji: '🏠', cents: 80000 },
-      { categoryId: 'biz', name: 'Bizums', emoji: null, cents: 20000 },
+      { categoryId: 'alq', name: 'Alquiler', icon: 'home', cents: 80000 },
+      { categoryId: 'biz', name: 'Bizums', icon: null, cents: 20000 },
     ]} />)
     const center = screen.getByTestId('donut-center')
     expect(n(center.textContent)).toBe('Total1.000,00 €')

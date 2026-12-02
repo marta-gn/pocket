@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import type { BudgetLine } from '../../domain/budget'
 import { formatEUR, formatPercent } from '../../domain/money'
-import { displayName } from '../../domain/text'
+import { IconLabel } from '../../components/IconLabel'
 import { ProgressBar } from '../../components/ProgressBar'
 
 /** Categories at ≥ 80 % of their budget. Renders nothing when all are fine. */
@@ -19,7 +19,7 @@ export function BudgetWarnings({ lines }: { lines: BudgetLine[] }) {
           <li key={category.id} className="space-y-1">
             <p className="text-sm">
               <span className="mr-1" aria-hidden>{status!.level === 'over' ? '⛔' : '⚠️'}</span>
-              {displayName(category)}: {formatEUR(spent)} de {formatEUR(limit!)} ({formatPercent(status!.ratio)})
+              <IconLabel item={category} className="align-bottom" />: {formatEUR(spent)} de {formatEUR(limit!)} ({formatPercent(status!.ratio)})
             </p>
             <ProgressBar ratio={status!.ratio} level={status!.level} label={`${category.name}: gastado sobre presupuesto`} />
           </li>

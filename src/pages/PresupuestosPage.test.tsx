@@ -33,19 +33,19 @@ function renderAt(url = '/presupuestos') {
 }
 const n = (s: string | null) => (s ?? '').replace(/ /g, ' ')
 const row = (name: string) => screen.getByRole('rowheader', { name }).closest('tr')!
-const input = (name: string) => within(row(name)).getByLabelText(`Presupuesto de ${name.replace(/^\S+ /, '')}`)
+const input = (name: string) => within(row(name)).getByLabelText(`Presupuesto de ${name}`)
 
 describe('PresupuestosPage', () => {
   it('agrupa por grupo de gasto con gastado, restante y estado', () => {
     renderAt()
     expect(screen.getByRole('rowheader', { name: 'Gastos vitales' })).toBeInTheDocument()
     expect(screen.queryByRole('rowheader', { name: 'Ingresos' })).not.toBeInTheDocument()
-    const luz = n(row('💡 Luz').textContent)
+    const luz = n(row('Luz').textContent)
     expect(luz).toContain('75,00 €') // gastado feb
     expect(luz).toContain('25,00 €') // restante
-    expect(input('💡 Luz')).toHaveValue('100,00')
-    expect(within(row('💡 Luz')).getByText('desde enero 2026')).toBeInTheDocument()
-    expect(within(row('💡 Luz')).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '75')
+    expect(input('Luz')).toHaveValue('100,00')
+    expect(within(row('Luz')).getByText('desde enero 2026')).toBeInTheDocument()
+    expect(within(row('Luz')).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '75')
   })
 
   it('cabecera con totales y aviso de vigencia', () => {
@@ -58,25 +58,25 @@ describe('PresupuestosPage', () => {
 
   it('Enter guarda desde el mes seleccionado', async () => {
     renderAt('/presupuestos?month=2026-03')
-    await userEvent.clear(input('💡 Luz'))
-    await userEvent.type(input('💡 Luz'), '300{Enter}')
+    await userEvent.clear(input('Luz'))
+    await userEvent.type(input('Luz'), '300{Enter}')
     expect(m.set).toHaveBeenCalledWith({ categoryId: 'luz', amountCents: 30000, effectiveFrom: '2026-03-01' })
   })
 
   it('al salir del campo guarda; sin cambios no guarda', async () => {
     renderAt()
-    await userEvent.click(input('🏠 Alquiler'))
+    await userEvent.click(input('Alquiler'))
     await userEvent.tab()
     expect(m.set).not.toHaveBeenCalled()
-    await userEvent.clear(input('🏠 Alquiler'))
-    await userEvent.type(input('🏠 Alquiler'), '850')
+    await userEvent.clear(input('Alquiler'))
+    await userEvent.type(input('Alquiler'), '850')
     await userEvent.tab()
     expect(m.set).toHaveBeenCalledWith({ categoryId: 'alquiler', amountCents: 85000, effectiveFrom: '2026-02-01' })
   })
 
   it('vaciar el campo borra el presupuesto que empieza este mes', async () => {
     renderAt()
-    await userEvent.clear(input('🏠 Alquiler'))
+    await userEvent.clear(input('Alquiler'))
     await userEvent.tab()
     expect(m.del).toHaveBeenCalledWith('b-alq-feb')
     expect(m.set).not.toHaveBeenCalled()
@@ -84,8 +84,8 @@ describe('PresupuestosPage', () => {
 
   it('importe inválido no guarda', async () => {
     renderAt()
-    await userEvent.clear(input('💡 Luz'))
-    await userEvent.type(input('💡 Luz'), 'abc{Enter}')
+    await userEvent.clear(input('Luz'))
+    await userEvent.type(input('Luz'), 'abc{Enter}')
     expect(m.set).not.toHaveBeenCalled()
     expect(m.del).not.toHaveBeenCalled()
   })

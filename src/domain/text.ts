@@ -11,7 +11,3 @@ export function splitEmoji(label: string): { emoji: string | null; name: string 
     name: label.replace(EMOJI_RE, '').replace(/\s+/g, ' ').trim(),
   }
 }
-
-export function displayName(x: { emoji: string | null; name: string }): string {
-  return x.emoji ? `${x.emoji} ${x.name}` : x.name
-}

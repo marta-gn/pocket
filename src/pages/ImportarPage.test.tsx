@@ -9,11 +9,11 @@ const groups: Group[] = [
   { id: 'gv', name: 'Gastos vitales', kind: 'expense', sort_order: 1 },
   { id: 'go', name: 'Ocio y estilo de vida', kind: 'expense', sort_order: 2 },
 ]
-const c = (id: string, group_id: string, name: string): Category => ({ id, group_id, name, emoji: null, archived: false, sort_order: 0 })
+const c = (id: string, group_id: string, name: string): Category => ({ id, group_id, name, icon: null, archived: false, sort_order: 0 })
 const categories: Category[] = [c('nomina', 'gi', 'Nómina'), c('alquiler', 'gv', 'Alquiler'), c('casa', 'go', 'Casa')]
 const wallets: Wallet[] = [
-  { id: 'w1', name: 'Banco', emoji: '🏦', initial_balance_cents: 0, archived: false, sort_order: 0 },
-  { id: 'w2', name: 'Efectivo', emoji: null, initial_balance_cents: 0, archived: false, sort_order: 1 },
+  { id: 'w1', name: 'Banco', icon: 'account_balance', initial_balance_cents: 0, archived: false, sort_order: 0 },
+  { id: 'w2', name: 'Efectivo', icon: null, initial_balance_cents: 0, archived: false, sort_order: 1 },
 ]
 
 const m = vi.hoisted(() => ({ run: vi.fn(), undo: vi.fn(), existing: 0 }))
@@ -107,7 +107,7 @@ describe('ImportarPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Importar' }))
     expect(m.run).toHaveBeenCalledWith(expect.objectContaining({ year: 2026, walletId: 'w1', groups, categories }))
     const mappings = m.run.mock.lastCall![0].mappings
-    expect(Object.values(mappings)).toContainEqual({ action: 'new', name: 'Gimnasio', emoji: '🏋🏻', groupId: 'go', kind: 'expense' })
+    expect(Object.values(mappings)).toContainEqual({ action: 'new', name: 'Gimnasio', icon: 'fitness_center', groupId: 'go', kind: 'expense' })
     expect(await screen.findByText('Importados 8 movimientos')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ver Resumen anual 2026' })).toHaveAttribute('href', '/resumen?year=2026')
     await userEvent.click(screen.getByRole('button', { name: 'Deshacer importación' }))

@@ -32,7 +32,7 @@ export function Modal({ open, title, onClose, children }: Props) {
       ref={ref}
       aria-labelledby="modal-title"
       onCancel={(e) => e.preventDefault() /* Esc handled by the keydown listener */}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl p-0 shadow-xl backdrop:bg-black/40"
+      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl bg-white p-0 text-slate-900 shadow-xl backdrop:bg-black/40"
     >
       <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
         <h2 id="modal-title" className="text-lg font-semibold">{title}</h2>

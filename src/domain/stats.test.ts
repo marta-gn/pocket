@@ -18,7 +18,7 @@ describe('monthlySeries', () => {
 
 describe('expensesByCategory', () => {
   const cats: Category[] = Array.from({ length: 10 }, (_, i) => ({
-    id: `c${i}`, group_id: 'g', name: `Cat ${i}`, emoji: null, archived: false, sort_order: i,
+    id: `c${i}`, group_id: 'g', name: `Cat ${i}`, icon: null, archived: false, sort_order: i,
   }))
   const totals: MonthlyTotal[] = cats.map((c, i) => ({ month: '2026-03-01', category_id: c.id, type: 'expense', total_cents: (i + 1) * 100, tx_count: 1 }))
 
@@ -29,8 +29,8 @@ describe('expensesByCategory', () => {
       { month: '2026-04-01', category_id: 'c0', type: 'expense', total_cents: 99999, tx_count: 1 },
     ], 8)
     expect(s).toHaveLength(9)
-    expect(s[0]).toEqual({ categoryId: 'c9', name: 'Cat 9', emoji: null, cents: 1000 })
-    expect(s[8]).toEqual({ categoryId: null, name: 'Otros', emoji: null, cents: 100 + 200 })
+    expect(s[0]).toEqual({ categoryId: 'c9', name: 'Cat 9', icon: null, cents: 1000 })
+    expect(s[8]).toEqual({ categoryId: null, name: 'Otros', icon: null, cents: 100 + 200 })
   })
 
   it('sin "Otros" si caben todas', () => {

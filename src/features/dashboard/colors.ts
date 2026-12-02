@@ -1,30 +1,39 @@
 import type { Slice } from '../../domain/stats'
 
 /**
- * Chart palette (light mode). Validated with the dataviz skill's validate_palette.js:
- * - income/expense pair: CVD ΔE 8.3 (the Tailwind #16a34a/#dc2626 pair failed at 5.0) → always shown with a legend;
- * - categorical slots: fixed order, never cycled; slots 2–5 are below 3:1 contrast,
- *   so the donut always ships with its labelled legend list (relief rule).
+ * Chart palette. The hex values live in index.css as CSS variables so light/dark swap in
+ * one place. Validated with the dataviz skill's validate_palette.js:
+ * - income/expense pair: CVD ΔE 8.3 in both modes (the Tailwind #16a34a/#dc2626 pair failed at 5.0) → always shown with a legend;
+ * - categorical slots: fixed order, never cycled; in light mode slots 2–5 are below 3:1 contrast,
+ *   so the donut always ships with its labelled legend list (relief rule). Dark steps all pass on #0f172a.
  */
 export const CHART = {
-  income: '#008a17',
-  expense: '#ec4647',
-  savings: '#257de0',
-  grid: '#e5e7eb',
-  axis: '#6b7280',
-  other: '#9ca3af', // "Otros" bucket: neutral, not a categorical slot
+  income: 'var(--chart-income)',
+  expense: 'var(--chart-expense)',
+  savings: 'var(--chart-savings)',
+  grid: 'var(--chart-grid)',
+  axis: 'var(--chart-axis)',
+  other: 'var(--chart-other)', // "Otros" bucket: neutral, not a categorical slot
+  cursor: 'var(--chart-cursor)',
 } as const
 
 export const CATEGORICAL = [
-  '#257de0', // blue
-  '#f47230', // orange
-  '#00b894', // aqua
-  '#f2a600', // yellow
-  '#ee7fac', // magenta
-  '#008a17', // green
-  '#6a4ce2', // violet
-  '#ec4647', // red
+  'var(--cat-1)', // blue
+  'var(--cat-2)', // orange
+  'var(--cat-3)', // aqua
+  'var(--cat-4)', // yellow
+  'var(--cat-5)', // magenta
+  'var(--cat-6)', // green
+  'var(--cat-7)', // violet
+  'var(--cat-8)', // red
 ] as const
+
+/** Recharts' default tooltip box is hard-coded white; this follows the theme. */
+export const TOOLTIP_STYLE = {
+  backgroundColor: 'var(--color-white)',
+  borderColor: 'var(--color-slate-200)',
+  color: 'var(--color-slate-900)',
+} as const
 
 export type ColoredSlice = Slice & { color: string }
 

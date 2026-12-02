@@ -1,0 +1,27 @@
+import { ITEM_ICON_NAMES, type ItemIconName } from '../domain/icons'
+
+/**
+ * Material Symbols Rounded (https://fonts.google.com/icons). The font is subset to UI_ICONS plus
+ * the category and wallet icons: to use a new UI icon, add it here.
+ */
+export const UI_ICONS = [
+  'account_balance_wallet', 'calendar_month', 'close', 'dark_mode', 'dashboard', 'light_mode',
+  'more_horiz', 'receipt_long', 'savings', 'sell', 'upload_file',
+] as const
+
+export type IconName = (typeof UI_ICONS)[number] | ItemIconName
+
+/** Google Fonts stylesheet for Material Symbols Rounded, subset to the icons the app can show. */
+export function iconFontUrl(): string {
+  // Google requires icon_names to be unique and in alphabetical order.
+  const names = [...new Set<string>([...UI_ICONS, ...ITEM_ICON_NAMES])].sort()
+  return 'https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0'
+    + `&icon_names=${names.join(',')}&display=block`
+}
+
+export function loadIconFont() {
+  const link = document.createElement('link')
+  link.rel = 'stylesheet'
+  link.href = iconFontUrl()
+  document.head.appendChild(link)
+}

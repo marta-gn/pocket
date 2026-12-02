@@ -6,7 +6,7 @@ const totals = (wallet_id: string, p: Partial<WalletTotals> = {}): WalletTotals 
   wallet_id, income_cents: 0, expense_cents: 0, transfer_out_cents: 0, transfer_in_cents: 0, ...p,
 })
 const wallet = (id: string, initial: number, archived = false): Wallet => ({
-  id, name: id, emoji: null, initial_balance_cents: initial, archived, sort_order: 0,
+  id, name: id, icon: null, initial_balance_cents: initial, archived, sort_order: 0,
 })
 
 describe('walletBalance', () => {

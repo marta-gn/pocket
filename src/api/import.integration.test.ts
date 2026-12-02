@@ -18,7 +18,7 @@ describe.skipIf(!process.env.SUPABASE_IT)('runImport (Supabase local)', () => {
     const { error } = await supabase.auth.signUp({ email, password: 'secreto123' })
     if (error) throw error
     groups = (await supabase.from('category_groups').select('id, name, kind, sort_order')).data!
-    categories = (await supabase.from('categories').select('id, group_id, name, emoji, archived, sort_order')).data!
+    categories = (await supabase.from('categories').select('id, group_id, name, icon, archived, sort_order')).data!
     walletId = (await supabase.from('wallets').select('id').single()).data!.id
   })
 
@@ -37,7 +37,7 @@ describe.skipIf(!process.env.SUPABASE_IT)('runImport (Supabase local)', () => {
       autoMatch(sheet.rows, categories, groups).map((m, i) => [sheet.rows[i].rowIndex, m]))
     // last row: force a brand-new income group
     const last = sheet.rows.at(-1)!.rowIndex
-    mappings[last] = { action: 'new', name: 'Dividendos', emoji: '🪙', groupId: null, newGroupName: 'Inversiones', kind: 'income' }
+    mappings[last] = { action: 'new', name: 'Dividendos', icon: null, groupId: null, newGroupName: 'Inversiones', kind: 'income' }
 
     const res = await runImport({ rows: sheet.rows, mappings, year: 2026, walletId, groups, categories })
     expect(res).toMatchObject({ created: 10, newCategories: 3, newGroups: 1 })
@@ -64,7 +64,7 @@ describe.skipIf(!process.env.SUPABASE_IT)('runImport (Supabase local)', () => {
     ].sort())
 
     // Second import of the same rows reuses the categories created the first time.
-    const cats2 = (await supabase.from('categories').select('id, group_id, name, emoji, archived, sort_order')).data!
+    const cats2 = (await supabase.from('categories').select('id, group_id, name, icon, archived, sort_order')).data!
     const grps2 = (await supabase.from('category_groups').select('id, name, kind, sort_order')).data!
     const res2 = await runImport({ rows: sheet.rows, mappings, year: 2026, walletId, groups: grps2, categories: cats2 })
     expect(res2).toMatchObject({ created: 10, newCategories: 0, newGroups: 0 })

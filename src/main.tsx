@@ -6,6 +6,9 @@ import './index.css'
 import { queryClient } from './lib/queryClient'
 import { AuthProvider } from './auth/AuthProvider'
 import { router } from './App'
+import { loadIconFont } from './components/iconFont'
+
+loadIconFont()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

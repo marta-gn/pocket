@@ -8,11 +8,11 @@ export const fxGroups: Group[] = [
 ]
 
 export const fxCategories: Category[] = [
-  { id: 'nomina', group_id: 'gi', name: 'Nómina', emoji: '💼', archived: false, sort_order: 0 },
-  { id: 'luz', group_id: 'gv', name: 'Luz', emoji: '💡', archived: false, sort_order: 1 },
-  { id: 'alquiler', group_id: 'gv', name: 'Alquiler', emoji: '🏠', archived: false, sort_order: 0 },
-  { id: 'viejo', group_id: 'gv', name: 'Viejo', emoji: null, archived: true, sort_order: 2 },
-  { id: 'gimnasio', group_id: 'gv', name: 'Gimnasio', emoji: null, archived: true, sort_order: 3 },
+  { id: 'nomina', group_id: 'gi', name: 'Nómina', icon: 'work', archived: false, sort_order: 0 },
+  { id: 'luz', group_id: 'gv', name: 'Luz', icon: 'lightbulb', archived: false, sort_order: 1 },
+  { id: 'alquiler', group_id: 'gv', name: 'Alquiler', icon: 'home', archived: false, sort_order: 0 },
+  { id: 'viejo', group_id: 'gv', name: 'Viejo', icon: null, archived: true, sort_order: 2 },
+  { id: 'gimnasio', group_id: 'gv', name: 'Gimnasio', icon: null, archived: true, sort_order: 3 },
 ]
 
 const t = (month: string, category_id: string, type: 'income' | 'expense', total_cents: number): MonthlyTotal =>

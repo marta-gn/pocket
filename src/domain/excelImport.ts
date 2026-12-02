@@ -1,6 +1,7 @@
 import { MONTHS_ES, firstOfMonth } from './dates'
 import { centsFromNumber, formatEUR, parseAmountInput } from './money'
 import { bySortOrder } from './order'
+import { iconFromEmoji } from './icons'
 import { normalize, splitEmoji } from './text'
 import type { Category, Group, GroupKind } from './types'
 
@@ -29,7 +30,7 @@ export interface ParsedSheet {
 export type RowMapping =
   | { action: 'skip' }
   | { action: 'existing'; categoryId: string }
-  | { action: 'new'; name: string; emoji: string | null; groupId: string | null; newGroupName?: string; kind: GroupKind }
+  | { action: 'new'; name: string; icon: string | null; groupId: string | null; newGroupName?: string; kind: GroupKind }
 
 export interface ImportTx {
   date: string
@@ -179,10 +180,10 @@ export function autoMatch(rows: ParsedRow[], categories: Category[], groups: Gro
 
     if (row.groupHint && !group) {
       const kind: GroupKind = normalize(row.groupHint).includes('ingreso') ? 'income' : 'expense'
-      return { action: 'new', name: row.name, emoji: row.emoji, groupId: null, newGroupName: row.groupHint, kind }
+      return { action: 'new', name: row.name, icon: iconFromEmoji(row.emoji), groupId: null, newGroupName: row.groupHint, kind }
     }
     const target = group ?? lastExpense
-    return { action: 'new', name: row.name, emoji: row.emoji, groupId: target?.id ?? null, kind: target?.kind ?? 'expense' }
+    return { action: 'new', name: row.name, icon: iconFromEmoji(row.emoji), groupId: target?.id ?? null, kind: target?.kind ?? 'expense' }
   })
 }
 
