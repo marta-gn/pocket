@@ -1,4 +1,5 @@
 import { useExistingImportCount } from '../../api/import'
+import { Icon } from '../../components/Icon'
 import { ui } from '../../components/ui'
 import { iconFromEmoji } from '../../domain/icons'
 import { summarizeImport, type ParsedRow, type RowMapping } from '../../domain/excelImport'
@@ -16,6 +17,8 @@ interface Props {
   categories: Category[]
   year: number
   walletId: string
+  /** What is being imported, shown above the table. */
+  context: { fileName: string; sheet: string; walletName: string }
   importing: boolean
   error: string | null
   onBack: () => void
@@ -23,9 +26,10 @@ interface Props {
 }
 
 const NEW_GROUP = 'newgroup'
+const MONTH_INITIALS = ['E', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D']
 
 export function MappingStep(props: Props) {
-  const { rows, mappings, groups, categories, year, walletId, importing, error } = props
+  const { rows, mappings, groups, categories, year, walletId, context, importing, error } = props
   const { data: existing = 0 } = useExistingImportCount(year, walletId)
   const sortedGroups = [...groups].sort(bySortOrder)
   const s = summarizeImport(rows, mappings, groups, categories)
@@ -33,24 +37,42 @@ export function MappingStep(props: Props) {
     const m = mappings[r.rowIndex]
     return m?.action === 'new' && !m.name.trim()
   })
+  const counts = { existing: 0, new: 0, skip: 0 }
+  for (const r of rows) counts[mappings[r.rowIndex]?.action ?? 'skip']++
 
   return (
     <section className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p className="flex min-w-0 flex-wrap items-center gap-x-2 text-sm text-slate-600">
+          <Icon name="description" className="text-lg text-slate-500" />
+          <span className="truncate font-medium text-slate-800">{context.fileName}</span>
+          <span aria-hidden>·</span><span>{context.sheet}</span>
+          <span aria-hidden>·</span><span>{year}</span>
+          <span aria-hidden>·</span><span>{context.walletName}</span>
+        </p>
+        <ul aria-label="Estado de las filas" className="flex flex-wrap gap-2 text-xs">
+          <li className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">{counts.existing} asignadas</li>
+          <li className="rounded-full bg-sky-50 px-2.5 py-1 text-slate-700">{counts.new} nuevas</li>
+          <li className="rounded-full border border-slate-200 px-2.5 py-1 text-slate-500">{counts.skip} ignoradas</li>
+        </ul>
+      </div>
+
       {existing > 0 && (
-        <p role="status" className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          Ya hay movimientos importados en {year} para esta cartera
+        <p role="status" className="flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          <Icon name="warning" className="text-lg" />
+          <span>Ya hay movimientos importados en {year} para esta cartera</span>
         </p>
       )}
 
-      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left text-slate-600">
+          <thead className="border-b border-slate-200 bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
             <tr>
-              <th className="px-3 py-2 font-medium">Fila</th>
-              <th className="px-3 py-2 font-medium">Grupo detectado</th>
-              <th className="px-3 py-2 text-right font-medium">Total</th>
-              <th className="px-3 py-2 text-right font-medium">Meses</th>
-              <th className="px-3 py-2 font-medium">Acción</th>
+              <th className="px-3 py-2.5 font-medium">Fila</th>
+              <th className="px-3 py-2.5 font-medium">Grupo detectado</th>
+              <th className="px-3 py-2.5 text-right font-medium">Total</th>
+              <th className="px-3 py-2.5 font-medium">Meses</th>
+              <th className="min-w-64 px-3 py-2.5 font-medium">Acción</th>
             </tr>
           </thead>
           <tbody>
@@ -61,29 +83,49 @@ export function MappingStep(props: Props) {
         </table>
       </div>
 
-      <p data-testid="import-summary" className="text-sm text-slate-700">
-        Se crearán {s.txCount} movimientos (Ingresos {formatEUR(s.incomeCents)}, Gastos {formatEUR(s.expenseCents)}),{' '}
-        {s.newCategories} categorías nuevas, {s.newGroups} grupos nuevos
-      </p>
       {missingName && <p className={ui.error}>Hay categorías nuevas sin nombre</p>}
       {error && <p role="alert" className={ui.error}>{error}</p>}
 
-      <div className="flex gap-2">
-        <button type="button" className={ui.btnSecondary} onClick={props.onBack} disabled={importing}>Atrás</button>
-        <button type="button" className={ui.btnPrimary} onClick={props.onImport} disabled={importing || s.txCount === 0 || missingName}>
-          {importing ? 'Importando…' : 'Importar'}
-        </button>
+      <div className="sticky bottom-16 z-[5] flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-lg sm:flex-row sm:items-center sm:justify-between md:bottom-4">
+        <p data-testid="import-summary" className="text-sm text-slate-700">
+          Se crearán <strong>{s.txCount} movimientos</strong> (Ingresos <span className="text-emerald-600">{formatEUR(s.incomeCents)}</span>,{' '}
+          Gastos <span className="text-red-600">{formatEUR(s.expenseCents)}</span>),{' '}
+          {s.newCategories} categorías nuevas, {s.newGroups} grupos nuevos
+        </p>
+        <div className="flex shrink-0 gap-2">
+          <button type="button" className={`${ui.btnSecondary} inline-flex items-center gap-1`} onClick={props.onBack} disabled={importing}>
+            <Icon name="arrow_back" className="text-base" />Atrás
+          </button>
+          <button type="button" className={ui.btnPrimary} onClick={props.onImport} disabled={importing || s.txCount === 0 || missingName}>
+            {importing ? 'Importando…' : 'Importar'}
+          </button>
+        </div>
       </div>
     </section>
+  )
+}
+
+function MonthDots({ amounts }: { amounts: (number | null)[] }) {
+  const filled = amounts.map((a) => a != null && a > 0)
+  const count = filled.filter(Boolean).length
+  return (
+    <span className="flex items-center gap-2" title={`${count} de 12 meses con importe`}>
+      <span aria-hidden className="flex gap-0.5">
+        {MONTH_INITIALS.map((m, i) => (
+          <span key={i} className={`h-3 w-1.5 rounded-sm ${filled[i] ? 'bg-slate-500' : 'bg-slate-200'}`} title={m} />
+        ))}
+      </span>
+      <span className="tabular-nums text-slate-500">{count}</span>
+    </span>
   )
 }
 
 function MappingRow({ row, mappings, suggestions, onMappingChange, categories, groups, sortedGroups }: Props & { row: ParsedRow; sortedGroups: Group[] }) {
   const mapping = mappings[row.rowIndex] ?? { action: 'skip' }
   const suggestion = suggestions[row.rowIndex]
-  const months = row.amounts.filter((a) => a != null && a > 0).length
   const set = (m: RowMapping) => onMappingChange(row.rowIndex, m)
   const groupById = new Map(groups.map((g) => [g.id, g]))
+  const skipped = mapping.action === 'skip'
 
   const actionValue = mapping.action === 'existing' ? `cat:${mapping.categoryId}` : mapping.action
   function onAction(value: string) {
@@ -106,15 +148,20 @@ function MappingRow({ row, mappings, suggestions, onMappingChange, categories, g
   }
 
   return (
-    <tr className={`border-t border-slate-100 align-top ${mapping.action === 'skip' ? 'text-slate-400' : ''}`}>
-      <td className="px-3 py-2">
-        {row.label}
-        {row.warnings.map((w) => <p key={w} className="text-xs text-amber-700">{w}</p>)}
+    <tr className={`border-t border-slate-100 align-top transition-colors ${
+      skipped ? 'text-slate-400' : mapping.action === 'new' ? 'bg-sky-50/60' : 'hover:bg-slate-50'}`}>
+      <td className="px-3 py-2.5">
+        <span className={skipped ? 'line-through decoration-slate-300' : 'font-medium'}>{row.label}</span>
+        {row.warnings.map((w) => (
+          <p key={w} className="mt-0.5 flex items-center gap-1 text-xs text-amber-700">
+            <Icon name="warning" className="text-sm" />{w}
+          </p>
+        ))}
       </td>
-      <td className="px-3 py-2 text-slate-500">{row.groupHint ?? '—'}</td>
-      <td className="px-3 py-2 text-right tabular-nums">{formatEUR(row.total)}</td>
-      <td className="px-3 py-2 text-right tabular-nums">{months}</td>
-      <td className="space-y-1 px-3 py-2">
+      <td className="px-3 py-2.5 text-slate-500">{row.groupHint ?? '—'}</td>
+      <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums">{formatEUR(row.total)}</td>
+      <td className="px-3 py-2.5"><MonthDots amounts={row.amounts} /></td>
+      <td className="space-y-1.5 px-3 py-2">
         <select aria-label={`Acción para ${row.label}`} className={`${ui.input} w-full py-1`} value={actionValue} onChange={(e) => onAction(e.target.value)}>
           <option value="skip">Ignorar</option>
           <option value="new">Nueva categoría…</option>
@@ -130,7 +177,8 @@ function MappingRow({ row, mappings, suggestions, onMappingChange, categories, g
           <div className="flex gap-1">
             <input
               aria-label={`Nombre para ${row.label}`}
-              className={`${ui.input} min-w-0 flex-1 py-1`}
+              placeholder="Nombre"
+              className={`${ui.input} min-w-0 flex-1 py-1 ${!mapping.name.trim() ? 'border-red-600' : ''}`}
               value={mapping.name}
               onChange={(e) => set({ ...mapping, name: e.target.value })}
             />

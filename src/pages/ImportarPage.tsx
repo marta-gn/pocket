@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useCategories, useGroups } from '../api/categories'
 import { useRunImport, type ImportResult } from '../api/import'
 import { useWallets } from '../api/wallets'
+import { Icon } from '../components/Icon'
 import { todayMadrid } from '../domain/dates'
 import { autoMatch, parseMatrix, type ParsedSheet, type RowMapping } from '../domain/excelImport'
 import { FileStep, type FileState } from '../features/importar/FileStep'
@@ -9,6 +10,12 @@ import { MappingStep } from '../features/importar/MappingStep'
 import { ResultStep } from '../features/importar/ResultStep'
 
 type Step = 'file' | 'mapping' | 'done'
+
+const STEPS: { key: Step; label: string }[] = [
+  { key: 'file', label: 'Fichero' },
+  { key: 'mapping', label: 'Revisar' },
+  { key: 'done', label: 'Listo' },
+]
 
 const emptyFileState = (year: number): FileState => ({ fileName: '', book: null, sheet: '', year, walletId: '' })
 
@@ -59,8 +66,15 @@ export default function ImportarPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Importar</h1>
+    <div className="space-y-6">
+      <header className="space-y-4">
+        <div>
+          <h1 className="text-2xl font-bold">Importar</h1>
+          <p className="text-sm text-slate-500">Crea movimientos a partir de una hoja de cálculo con importes mensuales</p>
+        </div>
+        <Stepper current={step} />
+      </header>
+
       {step === 'file' && (
         <FileStep value={fileState} onChange={setFile} wallets={wallets} parsed={parsed} onContinue={toMapping} />
       )}
@@ -74,6 +88,7 @@ export default function ImportarPage() {
           categories={categories}
           year={file.year}
           walletId={walletId}
+          context={{ fileName: file.fileName, sheet: file.sheet, walletName: wallets.find((w) => w.id === walletId)?.name ?? '' }}
           importing={runImport.isPending}
           error={error}
           onBack={() => setStep('file')}
@@ -88,5 +103,31 @@ export default function ImportarPage() {
         />
       )}
     </div>
+  )
+}
+
+function Stepper({ current }: { current: Step }) {
+  const currentIndex = STEPS.findIndex((s) => s.key === current)
+  return (
+    <ol aria-label="Pasos" className="flex items-center gap-2 text-sm">
+      {STEPS.map((s, i) => {
+        const done = i < currentIndex
+        const active = i === currentIndex
+        return (
+          <li key={s.key} aria-current={active ? 'step' : undefined} className="flex items-center gap-2">
+            {i > 0 && <span aria-hidden className={`h-px w-6 sm:w-10 ${done || active ? 'bg-slate-500' : 'bg-slate-300'}`} />}
+            <span
+              className={`flex size-6 items-center justify-center rounded-full text-xs font-semibold ${
+                done ? 'bg-slate-800 text-white'
+                : active ? 'bg-slate-800 text-white ring-4 ring-slate-200'
+                : 'border border-slate-300 text-slate-500'}`}
+            >
+              {done ? <Icon name="check" className="text-base" /> : i + 1}
+            </span>
+            <span className={active ? 'font-medium text-slate-900' : 'text-slate-500'}>{s.label}</span>
+          </li>
+        )
+      })}
+    </ol>
   )
 }
