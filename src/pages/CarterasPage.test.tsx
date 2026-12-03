@@ -55,6 +55,27 @@ describe('CarterasPage', () => {
     expect(mocks.upsert).toHaveBeenCalledWith({ name: 'Revolut', icon: null, initial_balance_cents: 25050 })
   })
 
+  it('cuadra la cartera con el saldo actual ajustando solo el saldo inicial', async () => {
+    render(<CarterasPage />)
+    const banco = screen.getByRole('article', { name: 'Banco' })
+    await userEvent.click(within(banco).getByRole('button', { name: 'Editar' }))
+    const actual = screen.getByLabelText('Saldo actual')
+    expect(actual).toHaveValue('1140,00')
+    await userEvent.clear(actual)
+    await userEvent.type(actual, '1200')
+    // movimientos netos = +140 → saldo inicial = 1200 - 140 = 1060
+    expect(screen.getByLabelText('Saldo inicial')).toHaveValue('1060,00')
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+    expect(mocks.upsert).toHaveBeenCalledWith({ id: 'w1', name: 'Banco', icon: 'account_balance', initial_balance_cents: 106000 })
+    expect(mocks.transfer).not.toHaveBeenCalled()
+  })
+
+  it('al crear una cartera no pide saldo actual', async () => {
+    render(<CarterasPage />)
+    await userEvent.click(screen.getByRole('button', { name: 'Nueva cartera' }))
+    expect(screen.queryByLabelText('Saldo actual')).not.toBeInTheDocument()
+  })
+
   it('el modal ofrece los iconos de carteras y guarda el elegido', async () => {
     render(<CarterasPage />)
     await userEvent.click(screen.getByRole('button', { name: 'Nueva cartera' }))

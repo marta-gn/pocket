@@ -92,7 +92,10 @@ export default function CarterasPage() {
       )}
 
       <Modal open={dialog?.kind === 'wallet'} title={dialog?.kind === 'wallet' && dialog.wallet ? 'Editar cartera' : 'Nueva cartera'} onClose={close}>
-        {dialog?.kind === 'wallet' && <WalletForm wallet={dialog.wallet} onDone={close} />}
+        {dialog?.kind === 'wallet' && (
+          <WalletForm wallet={dialog.wallet} onDone={close}
+            movementsCents={dialog.wallet ? walletBalance(0, totalsById.get(dialog.wallet.id)) : 0} />
+        )}
       </Modal>
       <Modal open={dialog?.kind === 'transfer'} title="Transferir entre carteras" onClose={close}>
         {dialog?.kind === 'transfer' && <TransferForm wallets={wallets} onDone={close} />}
@@ -101,7 +104,13 @@ export default function CarterasPage() {
   )
 }
 
-function WalletForm({ wallet, onDone }: { wallet: Wallet | null; onDone: () => void }) {
+/** movementsCents: net effect of all the wallet's movements. Typing the current balance only
+ * recomputes the initial balance (current − movements); it never creates an income or expense. */
+function WalletForm({ wallet, movementsCents, onDone }: {
+  wallet: Wallet | null
+  movementsCents: number
+  onDone: () => void
+}) {
   const upsert = useUpsertWallet()
   const [name, setName] = useState(wallet?.name ?? '')
   const [icon, setIcon] = useState<string | null>(wallet?.icon ?? null)
@@ -136,6 +145,19 @@ function WalletForm({ wallet, onDone }: { wallet: Wallet | null; onDone: () => v
         <span className={ui.labelText}>Saldo inicial</span>
         <MoneyInput className="w-full" value={initial} onChange={setInitial} placeholder="0,00" />
       </label>
+      {wallet && (
+        <div className="space-y-1">
+          <label className={ui.label}>
+            <span className={ui.labelText}>Saldo actual</span>
+            <MoneyInput className="w-full" placeholder="0,00" aria-describedby="saldo-actual-hint"
+              value={initial == null ? null : initial + movementsCents}
+              onChange={(cents) => setInitial(cents == null ? null : cents - movementsCents)} />
+          </label>
+          <p id="saldo-actual-hint" className="text-xs text-slate-500">
+            Escribe lo que tienes en el banco para cuadrar la cartera: se ajusta el saldo inicial, sin crear ningún ingreso ni gasto.
+          </p>
+        </div>
+      )}
       <IconPicker value={icon} onChange={setIcon} icons={WALLET_ICONS} />
       {error && <p role="alert" className={ui.error}>{error}</p>}
       <div className="flex justify-end gap-2">
