@@ -4,6 +4,7 @@ import { useAuth } from "../auth/context";
 import { ThemeToggle } from "../theme/ThemeToggle";
 import { Icon } from "./Icon";
 import { PocketWordmark } from "./PocketLogo";
+import { UserCard } from "./UserCard";
 import type { IconName } from "./iconFont";
 
 interface NavItem {
@@ -14,7 +15,7 @@ interface NavItem {
 }
 
 const NAV: NavItem[] = [
-  { to: "/", label: "Resumen del mes", short: "Inicio", icon: "dashboard" },
+  { to: "/", label: "Resumen mensual", short: "Inicio", icon: "dashboard" },
   { to: "/movimientos", label: "Movimientos", short: "Movim.", icon: "receipt_long" },
   { to: "/resumen", label: "Resumen anual", short: "Anual", icon: "calendar_month" },
   { to: "/carteras", label: "Carteras", short: "Carteras", icon: "account_balance_wallet" },
@@ -61,20 +62,11 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
-        <div className="border-t border-slate-200 pt-3">
-          <div className="mb-3 px-1">
+        <div className="space-y-2 border-t border-slate-200 pt-3">
+          <div className="px-1">
             <ThemeToggle />
           </div>
-          <p className="truncate px-3 text-xs text-slate-500">
-            {session?.user.email}
-          </p>
-          <button
-            type="button"
-            onClick={() => void signOut()}
-            className="mt-1 w-full rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100"
-          >
-            Cerrar sesión
-          </button>
+          <UserCard email={session?.user.email} onSignOut={() => void signOut()} />
         </div>
       </aside>
 
@@ -134,13 +126,7 @@ export function Layout() {
           <div className="my-2 px-1">
             <ThemeToggle />
           </div>
-          <button
-            type="button"
-            onClick={() => void signOut()}
-            className="w-full rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100"
-          >
-            Cerrar sesión
-          </button>
+          <UserCard email={session?.user.email} onSignOut={() => void signOut()} />
         </div>
       )}
     </div>

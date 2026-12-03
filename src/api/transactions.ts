@@ -2,6 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { supabase } from '../lib/supabase'
 import type { Transaction, TxInput, TxType } from '../domain/types'
 import { sumByType, type TxFilters } from '../domain/txFilters'
+import { monthRange } from '../domain/dates'
 import { invalidateMoney, qk } from './keys'
 import { unwrap } from './errors'
 
@@ -105,5 +106,37 @@ export function useDeleteTransaction() {
   return useMutation({
     mutationFn: async (id: string) => { unwrap(await supabase.from('transactions').delete().eq('id', id)) },
     onSuccess: () => invalidateMoney(qc),
+  })
+}
+
+/** Expenses of a 'YYYY-MM' month as (date, amount, category) rows, for per-day stats on the dashboard. */
+export function useMonthExpenses(month: string) {
+  return useQuery({
+    queryKey: qk.tx(['monthExpenses', month]),
+    queryFn: async () => {
+      const { from, to } = monthRange(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1)
+      const rows: { date: string; amount_cents: number; category_id: string | null }[] = []
+      for (let page = 0; ; page++) {
+        const chunk = unwrap(await supabase.from('transactions').select('date, amount_cents, category_id')
+          .eq('type', 'expense').gte('date', from).lte('date', to)
+          .order('id').range(page * SUMS_PAGE_SIZE, page * SUMS_PAGE_SIZE + SUMS_PAGE_SIZE - 1))
+        rows.push(...chunk)
+        if (chunk.length < SUMS_PAGE_SIZE) break
+      }
+      return rows
+    },
+  })
+}
+
+/** First and last 'YYYY-MM' with any transaction (undefined when there are none), to bound month pickers. */
+export function useTxMonthBounds() {
+  return useQuery({
+    queryKey: qk.tx(['monthBounds']),
+    queryFn: async (): Promise<{ first: string; last: string } | null> => {
+      const edge = async (ascending: boolean) =>
+        unwrap(await supabase.from('transactions').select('date').order('date', { ascending }).limit(1))[0]?.date as string | undefined
+      const [first, last] = await Promise.all([edge(true), edge(false)])
+      return first && last ? { first: first.slice(0, 7), last: last.slice(0, 7) } : null
+    },
   })
 }

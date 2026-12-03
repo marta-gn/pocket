@@ -83,3 +83,8 @@
 .material-symbols-rounded[data-icon]::before {
   content: attr(data-icon);
 }
+
+/* DatePicker: the browser's calendar button is replaced by the app's own calendar. */
+.date-input::-webkit-calendar-picker-indicator {
+  display: none;
+}

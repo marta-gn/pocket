@@ -6,6 +6,8 @@ import { todayMadrid } from '../domain/dates'
 import { buildPivot } from '../domain/pivot'
 import { txFiltersToParams } from '../domain/txFilters'
 import { YearPicker } from '../components/YearPicker'
+import { DESKTOP_QUERY, useMediaQuery } from '../components/useMediaQuery'
+import { PivotMobile } from '../features/resumen/PivotMobile'
 import { PivotTable, type CellTarget } from '../features/resumen/PivotTable'
 
 export default function ResumenPage() {
@@ -18,6 +20,7 @@ export default function ResumenPage() {
   const { data: groups = [] } = useGroups()
   const { data: categories = [] } = useCategories()
   const { data: totals = [], isLoading } = useMonthlyTotals(year)
+  const desktop = useMediaQuery(DESKTOP_QUERY, true)
   const pivot = useMemo(() => buildPivot(year, groups, categories, totals), [year, groups, categories, totals])
 
   function openMovements(t: CellTarget) {
@@ -35,7 +38,8 @@ export default function ResumenPage() {
         <YearPicker year={year} onChange={(y) => setParams({ year: String(y) }, { replace: true })} />
       </header>
       {isLoading ? <p className="text-slate-500">Cargando…</p>
-        : <PivotTable pivot={pivot} year={year} today={today} onCellClick={openMovements} />}
+        : desktop ? <PivotTable pivot={pivot} year={year} today={today} onCellClick={openMovements} />
+        : <PivotMobile key={year} pivot={pivot} year={year} today={today} onCellClick={openMovements} />}
     </div>
   )
 }

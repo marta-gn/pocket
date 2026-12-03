@@ -51,3 +51,17 @@ describe('ResumenPage', () => {
     expect(router.state.location.search).toBe('?from=2026-02-01&to=2026-02-28&category=alquiler')
   })
 })
+
+describe('ResumenPage · móvil', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('en pantallas estrechas muestra tarjetas por periodo en lugar de la tabla', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {},
+    }))
+    renderAt('/resumen?year=2026')
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Periodo' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Febrero' })).toHaveAttribute('aria-pressed', 'true')
+  })
+})

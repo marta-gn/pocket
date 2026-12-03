@@ -64,9 +64,11 @@ export function MappingStep(props: Props) {
         </p>
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+      {/* Altura limitada al viewport: así la barra de scroll horizontal queda siempre a la vista
+          en lugar de al final de todas las filas. La cabecera se queda fija al hacer scroll vertical. */}
+      <div className="max-h-[max(16rem,calc(100dvh-20rem))] overflow-auto rounded-xl border border-slate-200 bg-white shadow-sm md:max-h-[max(16rem,calc(100dvh-14rem))]">
         <table className="w-full text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+          <thead className="sticky top-0 z-[1] border-b border-slate-200 bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
             <tr>
               <th className="px-3 py-2.5 font-medium">Fila</th>
               <th className="px-3 py-2.5 font-medium">Grupo detectado</th>

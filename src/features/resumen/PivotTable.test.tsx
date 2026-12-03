@@ -21,10 +21,11 @@ const cell = (name: string, month: keyof typeof MONTH_COL) => cells(rowByHeader(
 describe('PivotTable', () => {
   it('cabecera con meses, Total y Media', () => {
     setup()
-    const headers = screen.getAllByRole('columnheader').map((h) => h.textContent)
-    expect(headers[0]).toBe('Categoría')
-    expect(headers[1]).toBe('Enero')
-    expect(headers.slice(-2)).toEqual(['Total', 'Media'])
+    const headers = screen.getAllByRole('columnheader')
+    expect(headers[0]).toHaveTextContent('Categoría')
+    expect(headers[1]).toHaveTextContent('Ene')
+    expect(headers[1]).toHaveAccessibleName('Enero')
+    expect(headers.slice(-2).map((h) => h.textContent)).toEqual(['Total', 'Media'])
   })
 
   it('filas de grupo, categorías y "Total {grupo}"', () => {
@@ -33,24 +34,25 @@ describe('PivotTable', () => {
     expect(screen.getByRole('rowheader', { name: 'Alquiler' })).toBeInTheDocument()
   })
 
-  it('importes con formato y celdas vacías en blanco', () => {
+  it('importes en euros enteros (exactos en el tooltip) y celdas vacías en blanco', () => {
     setup()
-    expect(n(cell('Alquiler', 'Febrero').textContent)).toBe('800,00 €')
+    expect(n(cell('Alquiler', 'Febrero').textContent)).toBe('800 €')
+    expect(n(cell('Luz', 'Febrero').getAttribute('title'))).toBe('75,00 €')
     expect(n(cell('Alquiler', 'Marzo').textContent)).toBe('')
   })
 
   it('total y media (meses transcurridos)', () => {
     setup('2026-02-15')
     const c = cells(rowByHeader('Alquiler'))
-    expect(n(c[12].textContent)).toBe('1.600,00 €')
-    expect(n(c[13].textContent)).toBe('800,00 €') // 1600 / 2 meses
+    expect(n(c[12].textContent)).toBe('1.600 €')
+    expect(n(c[13].textContent)).toBe('800 €') // 1600 / 2 meses
   })
 
   it('pie: ingresos, gastos, ahorro y % ahorro', () => {
     setup()
-    expect(n(cells(rowByHeader('Total ingresos'))[0].textContent)).toBe('2.000,00 €')
-    expect(n(cells(rowByHeader('Total gastos'))[0].textContent)).toBe('860,00 €')
-    expect(n(cells(rowByHeader('Ahorro'))[0].textContent)).toBe('1.140,00 €')
+    expect(n(cells(rowByHeader('Total ingresos'))[0].textContent)).toBe('2.000 €')
+    expect(n(cells(rowByHeader('Total gastos'))[0].textContent)).toBe('860 €')
+    expect(n(cells(rowByHeader('Ahorro'))[0].textContent)).toBe('1.140 €')
     expect(n(cells(rowByHeader('% ahorro'))[0].textContent)).toBe('57 %')
   })
 
@@ -60,13 +62,14 @@ describe('PivotTable', () => {
     ])
     render(<PivotTable pivot={neg} year={2026} today="2026-02-15" onCellClick={() => {}} />)
     const c = cells(rowByHeader('Ahorro'))[0]
-    expect(n(c.textContent)).toBe('-50,00 €')
+    expect(n(c.textContent)).toBe('-50 €')
     expect(c.querySelector('.text-red-600')).not.toBeNull()
   })
 
   it('resalta la columna del mes actual', () => {
     setup('2026-02-15')
     expect(screen.getByRole('columnheader', { name: 'Febrero' })).toHaveAttribute('aria-current', 'date')
+    expect(screen.getByRole('columnheader', { name: 'Marzo' })).toHaveClass('text-slate-300') // aún no ha llegado
   })
 
   it('clic en celda de categoría -> categoría + mes', async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { firstOfMonth, formatDateES, monthKey, monthRange, monthsElapsed, shiftMonth } from './dates'
+import { firstOfMonth, formatDateES, formatLongDayES, monthKey, monthRange, monthsElapsed, shiftMonth } from './dates'
 
 describe('dates', () => {
   it('monthRange', () => {
@@ -21,4 +21,11 @@ describe('shiftMonth', () => {
   it('mes anterior cruzando año', () => expect(shiftMonth('2026-01', -1)).toBe('2025-12'))
   it('mes siguiente cruzando año', () => expect(shiftMonth('2025-12', 1)).toBe('2026-01'))
   it('varios meses', () => expect(shiftMonth('2026-03', -14)).toBe('2025-01'))
+})
+
+describe('formatLongDayES', () => {
+  it('día de la semana en mayúscula, día y mes', () => {
+    expect(formatLongDayES('2026-03-05')).toBe('Jueves 5 de marzo')
+    expect(formatLongDayES('2026-03-01')).toBe('Domingo 1 de marzo')
+  })
 })

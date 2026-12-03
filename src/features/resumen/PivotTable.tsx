@@ -1,7 +1,7 @@
 import type { KeyboardEvent, ReactNode } from 'react'
 import type { Pivot } from '../../domain/pivot'
 import { MONTHS_ES, monthRange, monthsElapsed, yearRange } from '../../domain/dates'
-import { formatEUR, formatPercent } from '../../domain/money'
+import { formatEUR, formatEURWhole, formatPercent } from '../../domain/money'
 import { IconLabel } from '../../components/IconLabel'
 
 export type CellTarget =
@@ -16,10 +16,12 @@ interface Props {
 }
 
 const MONTHS = MONTHS_ES.map((_, i) => i)
-const stickyCol = 'sticky left-0 z-10 bg-inherit'
+/** First column stays put on horizontal scroll; the inset shadow is its right edge. */
+const stickyCol = 'sticky left-0 z-10 bg-inherit shadow-[inset_-1px_0_0_var(--color-slate-200)]'
 
-/** Blank for 0, like the Excel. */
-const money = (cents: number) => (cents === 0 ? '' : formatEUR(cents))
+/** Blank for 0, like the Excel; whole euros so the 12 months fit (exact amount in the tooltip). */
+const money = (cents: number) => (cents === 0 ? '' : formatEURWhole(cents))
+const exact = (cents: number) => (cents === 0 ? undefined : formatEUR(cents))
 
 /** A data cell; clickable (mouse + keyboard) when it has a value and a target. */
 function Cell({ cents, target, onCellClick, className = '', children }: {
@@ -31,6 +33,7 @@ function Cell({ cents, target, onCellClick, className = '', children }: {
   }
   return (
     <td
+      title={exact(cents)}
       className={`px-3 py-1.5 text-right whitespace-nowrap tabular-nums ${go ? 'cursor-pointer hover:bg-sky-50 hover:underline focus:outline-2 focus:outline-sky-400' : ''} ${className}`}
       onClick={go}
       onKeyDown={onKey}
@@ -46,6 +49,8 @@ export function PivotTable({ pivot, year, today, onCellClick }: Props) {
   const elapsed = monthsElapsed(year, today)
   const average = (total: number) => (elapsed === 0 ? 0 : Math.round(total / elapsed))
   const monthCls = (m: number) => (m === currentMonth0 ? 'bg-amber-50/70' : '')
+  /** Months still to come this year: nothing to show yet, so their headers fade. */
+  const isFuture = (m: number) => m >= elapsed
 
   const year_ = yearRange(year)
 
@@ -57,8 +62,9 @@ export function PivotTable({ pivot, year, today, onCellClick }: Props) {
             <th scope="col" className={`${stickyCol} bg-slate-50 px-3 py-2 text-left font-medium`}>Categoría</th>
             {MONTHS.map((m) => (
               <th key={m} scope="col" aria-current={m === currentMonth0 ? 'date' : undefined}
-                className={`px-3 py-2 text-right font-medium ${m === currentMonth0 ? 'bg-amber-100 text-amber-900' : ''}`}>
-                {MONTHS_ES[m]}
+                aria-label={MONTHS_ES[m]} title={MONTHS_ES[m]}
+                className={`px-3 py-2 text-right font-medium ${m === currentMonth0 ? 'bg-amber-100 text-amber-900' : isFuture(m) ? 'text-slate-300' : ''}`}>
+                {MONTHS_ES[m].slice(0, 3)}
               </th>
             ))}
             <th scope="col" className="px-3 py-2 text-right font-medium">Total</th>
@@ -74,8 +80,8 @@ export function PivotTable({ pivot, year, today, onCellClick }: Props) {
               </th>
             </tr>
             {rows.map(({ category, months, total }) => (
-              <tr key={category.id} className={`bg-white ${category.archived ? 'text-slate-400' : ''}`}>
-                <th scope="row" className={`${stickyCol} bg-white px-3 py-1.5 text-left font-normal whitespace-nowrap`}>
+              <tr key={category.id} className={`group bg-white hover:bg-slate-50 ${category.archived ? 'text-slate-400' : ''}`}>
+                <th scope="row" className={`${stickyCol} bg-white group-hover:bg-slate-50 px-3 py-1.5 text-left font-normal whitespace-nowrap`}>
                   <IconLabel item={category} />
                 </th>
                 {months.map((cents, m) => (
@@ -86,8 +92,8 @@ export function PivotTable({ pivot, year, today, onCellClick }: Props) {
                 <Cell cents={average(total)} className="text-slate-500" />
               </tr>
             ))}
-            <tr className="bg-white font-semibold">
-              <th scope="row" className={`${stickyCol} border-b border-slate-200 bg-white px-3 py-1.5 text-left whitespace-nowrap`}>
+            <tr className="group bg-white font-semibold hover:bg-slate-50">
+              <th scope="row" className={`${stickyCol} border-b border-slate-200 bg-white group-hover:bg-slate-50 px-3 py-1.5 text-left whitespace-nowrap`}>
                 Total {group.name}
               </th>
               {subtotal.map((cents, m) => (
@@ -100,7 +106,8 @@ export function PivotTable({ pivot, year, today, onCellClick }: Props) {
           </tbody>
         ))}
 
-        <tfoot className="bg-slate-50 font-semibold">
+        {/* Pinned to the bottom so the year's totals stay in view while scrolling the categories. */}
+        <tfoot className="sticky bottom-0 z-20 bg-slate-50 font-semibold shadow-[0_-1px_0_var(--color-slate-200)]">
           <SummaryRow label="Total ingresos" values={pivot.incomeByMonth} total={pivot.incomeTotal} average={average} monthCls={monthCls} />
           <SummaryRow label="Total gastos" values={pivot.expenseByMonth} total={pivot.expenseTotal} average={average} monthCls={monthCls} />
           <SummaryRow label="Ahorro" values={pivot.savingsByMonth} total={pivot.savingsTotal} average={average} monthCls={monthCls} signed />
@@ -127,15 +134,15 @@ function SummaryRow({ label, values, total, average, monthCls, signed = false }:
   monthCls: (m: number) => string; signed?: boolean
 }) {
   const fmt = (cents: number) =>
-    signed && cents < 0 ? <span className="text-red-600">{formatEUR(cents)}</span> : money(cents)
+    signed && cents < 0 ? <span className="text-red-600">{formatEURWhole(cents)}</span> : money(cents)
   return (
     <tr>
       <th scope="row" className={`${stickyCol} bg-slate-50 px-3 py-1.5 text-left whitespace-nowrap`}>{label}</th>
       {values.map((v, m) => (
-        <td key={m} className={`px-3 py-1.5 text-right whitespace-nowrap tabular-nums ${monthCls(m)}`}>{fmt(v)}</td>
+        <td key={m} title={exact(v)} className={`px-3 py-1.5 text-right whitespace-nowrap tabular-nums ${monthCls(m)}`}>{fmt(v)}</td>
       ))}
-      <td className="px-3 py-1.5 text-right whitespace-nowrap tabular-nums">{fmt(total)}</td>
-      <td className="px-3 py-1.5 text-right whitespace-nowrap tabular-nums text-slate-500">{fmt(average(total))}</td>
+      <td title={exact(total)} className="px-3 py-1.5 text-right whitespace-nowrap tabular-nums">{fmt(total)}</td>
+      <td title={exact(average(total))} className="px-3 py-1.5 text-right whitespace-nowrap tabular-nums text-slate-500">{fmt(average(total))}</td>
     </tr>
   )
 }

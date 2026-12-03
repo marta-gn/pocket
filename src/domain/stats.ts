@@ -48,3 +48,31 @@ export function monthKpis(month: string, totals: MonthlyTotal[]) {
   const ahorro = ingresos - gastos
   return { ingresos, gastos, ahorro, tasaAhorro: ingresos > 0 ? ahorro / ingresos : null }
 }
+
+export interface DayExpense { date: string; amount_cents: number; category_id: string | null }
+export interface TopDay { date: string; cents: number; /** That day's expenses by category, desc. */ categories: Slice[] }
+
+/** The day with the highest total expense (earliest on ties) and its categories, or null when nothing was spent. */
+export function topSpendingDay(expenses: DayExpense[], categories: Category[]): TopDay | null {
+  const byDay = new Map<string, number>()
+  for (const e of expenses) byDay.set(e.date, (byDay.get(e.date) ?? 0) + e.amount_cents)
+  let best: { date: string; cents: number } | null = null
+  for (const [date, cents] of [...byDay].sort(([a], [b]) => a.localeCompare(b))) {
+    if (cents > 0 && (!best || cents > best.cents)) best = { date, cents }
+  }
+  if (!best) return null
+
+  const catById = new Map(categories.map((c) => [c.id, c]))
+  const byCategory = new Map<string | null, number>()
+  for (const e of expenses) {
+    if (e.date === best.date) byCategory.set(e.category_id, (byCategory.get(e.category_id) ?? 0) + e.amount_cents)
+  }
+  const slices: Slice[] = [...byCategory]
+    .filter(([, cents]) => cents > 0)
+    .map(([id, cents]) => {
+      const c = id ? catById.get(id) : undefined
+      return { categoryId: c ? id : null, name: c?.name ?? 'Sin categoría', icon: c?.icon ?? null, cents }
+    })
+    .sort((a, b) => b.cents - a.cents)
+  return { ...best, categories: slices }
+}

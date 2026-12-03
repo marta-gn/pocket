@@ -6,7 +6,7 @@ import { ITEM_ICON_NAMES, type ItemIconName } from '../domain/icons'
  */
 export const UI_ICONS = [
   'account_balance_wallet', 'add', 'arrow_back', 'calendar_month', 'check', 'check_circle', 'close', 'dark_mode',
-  'dashboard', 'delete', 'description', 'error', 'light_mode', 'lock', 'mail', 'more_horiz', 'move_to_inbox',
+  'dashboard', 'delete', 'description', 'error', 'light_mode', 'lock', 'logout', 'mail', 'more_horiz', 'move_to_inbox',
   'receipt_long', 'repeat', 'savings', 'search', 'sell', 'undo', 'upload_file', 'visibility', 'visibility_off', 'warning',
 ] as const
 

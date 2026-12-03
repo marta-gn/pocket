@@ -12,6 +12,7 @@ import { Modal } from '../components/Modal'
 import { MoneyInput } from '../components/MoneyInput'
 import { WalletSelect } from '../components/WalletSelect'
 import { ui } from '../components/ui'
+import { DatePicker } from '../components/DatePicker'
 
 type Dialog = { kind: 'wallet'; wallet: Wallet | null } | { kind: 'transfer' } | null
 
@@ -186,7 +187,7 @@ function TransferForm({ wallets, onDone }: { wallets: Wallet[]; onDone: () => vo
         </label>
         <label className={ui.label}>
           <span className={ui.labelText}>Fecha</span>
-          <input type="date" className={`${ui.input} w-full`} value={date} onChange={(e) => setDate(e.target.value)} />
+          <DatePicker className="w-full" value={date} onChange={setDate} />
         </label>
       </div>
       <label className={ui.label}>

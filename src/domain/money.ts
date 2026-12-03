@@ -15,6 +15,18 @@ export function formatEUR(cents: number): string {
   return eur.format(cents / 100)
 }
 
+const eurWhole = new Intl.NumberFormat('es-ES', {
+  style: 'currency',
+  currency: 'EUR',
+  useGrouping: 'always',
+  maximumFractionDigits: 0,
+})
+
+/** Rounded to whole euros, for dense tables (the exact amount goes in a tooltip). */
+export function formatEURWhole(cents: number): string {
+  return eurWhole.format(Math.round(cents / 100))
+}
+
 export function formatEURCompact(cents: number): string {
   return eurCompact.format(cents / 100)
 }

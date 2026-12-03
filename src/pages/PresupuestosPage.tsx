@@ -40,7 +40,7 @@ export default function PresupuestosPage() {
     <div className="space-y-4">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-bold">Presupuestos</h1>
-        <MonthPicker month={month} onChange={(m) => setParams({ month: m }, { replace: true })} />
+        <MonthPicker showIcon={false} month={month} onChange={(m) => setParams({ month: m }, { replace: true })} />
       </header>
 
       <div data-testid="budget-totals" className="flex flex-wrap gap-x-8 gap-y-1 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">

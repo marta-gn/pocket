@@ -45,3 +45,9 @@ export function shiftMonth(month: string, delta: number): string {
   const idx = Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7)) - 1 + delta
   return `${Math.floor(idx / 12)}-${pad((idx % 12) + 1)}`
 }
+
+/** '2026-03-05' -> 'Jueves 5 de marzo'. */
+export function formatLongDayES(date: string): string {
+  const wd = new Intl.DateTimeFormat('es-ES', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
+  return `${wd.charAt(0).toUpperCase()}${wd.slice(1)} ${Number(date.slice(8, 10))} de ${MONTHS_ES[Number(date.slice(5, 7)) - 1].toLowerCase()}`
+}

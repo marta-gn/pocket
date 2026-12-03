@@ -3,10 +3,11 @@ import { useNavigate, useSearchParams } from 'react-router'
 import { useBudgets } from '../api/budgets'
 import { useCategories, useGroups } from '../api/categories'
 import { useMonthlyTotals } from '../api/totals'
+import { useMonthExpenses, useTxMonthBounds } from '../api/transactions'
 import { budgetLines } from '../domain/budget'
 import { monthRange, monthsElapsed, todayMadrid } from '../domain/dates'
 import { buildPivot } from '../domain/pivot'
-import { expensesByCategory, monthlySeries } from '../domain/stats'
+import { expensesByCategory, monthlySeries, topSpendingDay } from '../domain/stats'
 import { txFiltersToParams } from '../domain/txFilters'
 import { MonthPicker } from '../components/MonthPicker'
 import { BudgetWarnings } from '../features/dashboard/BudgetWarnings'
@@ -14,14 +15,15 @@ import { ExpensesDonut } from '../features/dashboard/ExpensesDonut'
 import { IncomeExpenseBars } from '../features/dashboard/IncomeExpenseBars'
 import { KpiCards } from '../features/dashboard/KpiCards'
 import { SavingsLine } from '../features/dashboard/SavingsLine'
+import { TopSpendingDay } from '../features/dashboard/TopSpendingDay'
 
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/
 /** Stable fallback so memo dependencies don't change on every render while loading. */
 const NONE: never[] = []
 
-function Panel({ title, children }: { title: string; children: ReactNode }) {
+function Panel({ title, children, className = '' }: { title: string; children: ReactNode; className?: string }) {
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <section aria-label={title} className={`${className} rounded-xl border border-slate-200 bg-white p-4 shadow-sm`}>
       <h2 className="mb-3 font-semibold">{title}</h2>
       {children}
     </section>
@@ -33,7 +35,13 @@ export default function DashboardPage() {
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const monthParam = params.get('month')
-  const month = monthParam && MONTH_RE.test(monthParam) ? monthParam : today.slice(0, 7)
+  const thisMonth = today.slice(0, 7)
+  // The picker spans the months with data, always including the current one (unbounded while loading).
+  const { data: bounds } = useTxMonthBounds()
+  const minMonth = bounds === undefined ? undefined : bounds && bounds.first < thisMonth ? bounds.first : thisMonth
+  const maxMonth = bounds === undefined ? undefined : bounds && bounds.last > thisMonth ? bounds.last : thisMonth
+  const requested = monthParam && MONTH_RE.test(monthParam) ? monthParam : thisMonth
+  const month = minMonth && requested < minMonth ? minMonth : maxMonth && requested > maxMonth ? maxMonth : requested
   const year = Number(month.slice(0, 4))
   const month0 = Number(month.slice(5, 7)) - 1
 
@@ -52,6 +60,12 @@ export default function DashboardPage() {
   const series = useMemo(() => monthlySeries(pivot), [pivot])
   const slices = expensesByCategory(month, categories, totals)
   const lines = budgetLines(month, categories, groups, budgets, totals)
+  const { data: monthExpenses } = useMonthExpenses(month)
+  const topDay = useMemo(() => (monthExpenses ? topSpendingDay(monthExpenses, categories) : undefined), [monthExpenses, categories])
+
+  function openDay(date: string, categoryId: string) {
+    navigate(`/movimientos?${txFiltersToParams({ from: date, to: date, category: categoryId })}`)
+  }
 
   function openCategory(categoryId: string) {
     navigate(`/movimientos?${txFiltersToParams({ ...monthRange(year, month0), category: categoryId })}`)
@@ -60,24 +74,33 @@ export default function DashboardPage() {
   return (
     <div className="space-y-4">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold">Resumen del mes</h1>
-        <MonthPicker month={month} onChange={(m) => setParams({ month: m }, { replace: true })} />
+        <h1 className="text-2xl font-bold">Resumen mensual</h1>
+        <MonthPicker showIcon={false} month={month} min={minMonth} max={maxMonth} onChange={(m) => setParams({ month: m }, { replace: true })} />
       </header>
 
       <KpiCards month={month} totals={totals} />
       <BudgetWarnings lines={lines} />
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Gastos por categoría">
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Panel title="Gastos por categoría" className="lg:col-span-2">
           <ExpensesDonut slices={slices} onSelect={openCategory} />
         </Panel>
-        <Panel title={`Ingresos y gastos ${year}`}>
-          <IncomeExpenseBars series={series} />
-        </Panel>
-        <Panel title={`Ahorro acumulado ${year}`}>
-          <SavingsLine series={series} lastMonth0={monthsElapsed(year, today) - 1} />
+        <Panel title="Día de más gasto del mes">
+          <TopSpendingDay day={topDay} onSelect={openDay} />
         </Panel>
       </div>
+
+      <section aria-labelledby="year-heading" className="space-y-3 pt-2">
+        <h2 id="year-heading" className="text-lg font-semibold">Año {year}</h2>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Panel title="Ingresos y gastos">
+            <IncomeExpenseBars series={series} />
+          </Panel>
+          <Panel title="Ahorro acumulado">
+            <SavingsLine series={series} lastMonth0={monthsElapsed(year, today) - 1} />
+          </Panel>
+        </div>
+      </section>
     </div>
   )
 }

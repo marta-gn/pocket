@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildPivot } from './pivot'
-import { expensesByCategory, monthKpis, monthlySeries } from './stats'
+import { expensesByCategory, monthKpis, monthlySeries, topSpendingDay } from './stats'
 import { fxCategories, fxGroups, fxTotals } from '../test/fixtures'
 import type { Category, MonthlyTotal } from './types'
 
@@ -44,5 +44,30 @@ describe('monthKpis', () => {
   })
   it('tasa null sin ingresos', () => {
     expect(monthKpis('2026-05', fxTotals)).toEqual({ ingresos: 0, gastos: 0, ahorro: 0, tasaAhorro: null })
+  })
+})
+
+describe('topSpendingDay', () => {
+  const cats = [
+    { id: 'super', group_id: 'g', name: 'Supermercado', icon: 'shopping_cart', archived: false, sort_order: 0 },
+    { id: 'ocio', group_id: 'g', name: 'Ocio', icon: null, archived: false, sort_order: 1 },
+  ] satisfies Category[]
+
+  it('día con más gasto (el primero si empatan) y sus categorías ordenadas', () => {
+    expect(topSpendingDay([
+      { date: '2026-02-10', amount_cents: 5000, category_id: 'super' },
+      { date: '2026-02-03', amount_cents: 1000, category_id: 'super' },
+      { date: '2026-02-03', amount_cents: 3000, category_id: 'ocio' },
+      { date: '2026-02-03', amount_cents: 1000, category_id: 'super' },
+    ], cats)).toEqual({
+      date: '2026-02-03', cents: 5000, categories: [
+        { categoryId: 'ocio', name: 'Ocio', icon: null, cents: 3000 },
+        { categoryId: 'super', name: 'Supermercado', icon: 'shopping_cart', cents: 2000 },
+      ],
+    })
+  })
+
+  it('sin gastos: null', () => {
+    expect(topSpendingDay([], cats)).toBeNull()
   })
 })

@@ -5,6 +5,7 @@ import { CategorySelect } from '../../components/CategorySelect'
 import { MoneyInput } from '../../components/MoneyInput'
 import { WalletSelect } from '../../components/WalletSelect'
 import { ui } from '../../components/ui'
+import { DatePicker } from '../../components/DatePicker'
 
 interface Props {
   groups: Group[]
@@ -187,7 +188,7 @@ export function QuickAddForm({ groups, categories, wallets, today, onSubmit, ini
         <div>
           <label className={ui.label}>
             <span className={ui.labelText}>Fecha</span>
-            <input type="date" className={`${ui.input} w-full`} value={date} onChange={(e) => setDate(e.target.value)} />
+            <DatePicker className="w-full" value={date} onChange={setDate} />
           </label>
           {err('date')}
         </div>

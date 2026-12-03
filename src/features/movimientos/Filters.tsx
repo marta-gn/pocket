@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { effectiveRange, presetRange, type RangePreset, type TxFilters } from '../../domain/txFilters'
 import type { Category, Group, TxType, Wallet } from '../../domain/types'
+import { DatePicker } from '../../components/DatePicker'
 import { Icon } from '../../components/Icon'
 import { ui } from '../../components/ui'
 
@@ -65,13 +66,13 @@ export function Filters({ filters, onChange, today, wallets, groups, categories 
         <div className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
           <label className="flex items-center gap-2">
             Desde
-            <input type="date" aria-label="Desde" className={control} value={range.from ?? ''}
-              onChange={(e) => onChange({ from: e.target.value || undefined, to: range.to, all: undefined })} />
+            <DatePicker small clearable aria-label="Desde" className="w-40" value={range.from ?? ''}
+              onChange={(v) => onChange({ from: v || undefined, to: range.to, all: undefined })} />
           </label>
           <label className="flex items-center gap-2">
             Hasta
-            <input type="date" aria-label="Hasta" className={control} value={range.to ?? ''}
-              onChange={(e) => onChange({ from: range.from, to: e.target.value || undefined, all: undefined })} />
+            <DatePicker small clearable aria-label="Hasta" className="w-40" value={range.to ?? ''}
+              onChange={(v) => onChange({ from: range.from, to: v || undefined, all: undefined })} />
           </label>
         </div>
       </div>
