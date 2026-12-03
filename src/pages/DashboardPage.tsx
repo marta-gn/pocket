@@ -79,10 +79,7 @@ export default function DashboardPage() {
   return (
     <div className="space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Resumen mensual</h1>
-          <p className="mt-1 text-sm text-slate-500">Esto es lo que ha pasado con tu dinero este mes.</p>
-        </div>
+        <h1 className="text-3xl font-semibold tracking-tight">Resumen mensual</h1>
         <MonthPicker showIcon={false} month={month} min={minMonth} max={maxMonth} onChange={(m) => setParams({ month: m }, { replace: true })} />
       </header>
 
