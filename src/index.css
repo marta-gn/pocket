@@ -3,6 +3,11 @@
 /* `dark:` variant follows the `.dark` class on <html> (set by src/theme), not only the OS setting. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Brand typeface for the "Pocket" wordmark (font-brand), loaded in index.html. */
+@theme {
+  --font-brand: "Freckle Face", system-ui, sans-serif;
+}
+
 /* Chart palette (light). Validated with the dataviz skill's validate_palette.js; see features/dashboard/colors.ts. */
 :root {
   --chart-income: #008a17;
