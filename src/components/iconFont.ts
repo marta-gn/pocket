@@ -5,9 +5,9 @@ import { ITEM_ICON_NAMES, type ItemIconName } from '../domain/icons'
  * the category and wallet icons: to use a new UI icon, add it here.
  */
 export const UI_ICONS = [
-  'account_balance_wallet', 'arrow_back', 'calendar_month', 'check', 'check_circle', 'close', 'dark_mode',
-  'dashboard', 'description', 'error', 'light_mode', 'lock', 'mail', 'more_horiz', 'receipt_long', 'savings',
-  'sell', 'undo', 'upload_file', 'visibility', 'visibility_off', 'warning',
+  'account_balance_wallet', 'add', 'arrow_back', 'calendar_month', 'check', 'check_circle', 'close', 'dark_mode',
+  'dashboard', 'delete', 'description', 'error', 'light_mode', 'lock', 'mail', 'more_horiz', 'move_to_inbox',
+  'receipt_long', 'repeat', 'savings', 'search', 'sell', 'undo', 'upload_file', 'visibility', 'visibility_off', 'warning',
 ] as const
 
 export type IconName = (typeof UI_ICONS)[number] | ItemIconName

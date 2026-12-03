@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { effectiveRange, presetRange, type RangePreset, type TxFilters } from '../../domain/txFilters'
 import type { Category, Group, TxType, Wallet } from '../../domain/types'
+import { Icon } from '../../components/Icon'
 import { ui } from '../../components/ui'
 
 interface Props {
@@ -20,7 +21,7 @@ const PRESETS: { key: RangePreset | 'all'; label: string }[] = [
 ]
 
 const SEARCH_DEBOUNCE_MS = 300
-const select = `${ui.input} py-1.5 text-sm`
+const control = `${ui.input} min-w-0 py-1.5 text-sm`
 
 export function Filters({ filters, onChange, today, wallets, groups, categories }: Props) {
   const range = effectiveRange(filters, today)
@@ -47,12 +48,13 @@ export function Filters({ filters, onChange, today, wallets, groups, categories 
     .sort((a, b) => (groupOrder.get(a.group_id) ?? 0) - (groupOrder.get(b.group_id) ?? 0) || a.sort_order - b.sort_order)
 
   return (
-    <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-      <div className="flex flex-wrap items-end gap-2">
-        <div className="flex flex-wrap gap-1" role="group" aria-label="Periodo">
+    <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex flex-wrap gap-1 rounded-lg bg-slate-100 p-1" role="group" aria-label="Periodo">
           {PRESETS.map((p) => (
             <button key={p.key} type="button" aria-pressed={activePreset === p.key}
-              className={`rounded-md px-3 py-1.5 text-sm ${activePreset === p.key ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
+              className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${activePreset === p.key
+                ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
               onClick={() => onChange(p.key === 'all'
                 ? { from: undefined, to: undefined, all: true }
                 : { ...presetRange(p.key, today), all: undefined })}>
@@ -60,44 +62,50 @@ export function Filters({ filters, onChange, today, wallets, groups, categories 
             </button>
           ))}
         </div>
-        <label className="flex items-center gap-1 text-sm text-slate-600">
-          Desde
-          <input type="date" aria-label="Desde" className={select} value={range.from ?? ''}
-            onChange={(e) => onChange({ from: e.target.value || undefined, to: range.to, all: undefined })} />
-        </label>
-        <label className="flex items-center gap-1 text-sm text-slate-600">
-          Hasta
-          <input type="date" aria-label="Hasta" className={select} value={range.to ?? ''}
-            onChange={(e) => onChange({ from: range.from, to: e.target.value || undefined, all: undefined })} />
-        </label>
+        <div className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
+          <label className="flex items-center gap-2">
+            Desde
+            <input type="date" aria-label="Desde" className={control} value={range.from ?? ''}
+              onChange={(e) => onChange({ from: e.target.value || undefined, to: range.to, all: undefined })} />
+          </label>
+          <label className="flex items-center gap-2">
+            Hasta
+            <input type="date" aria-label="Hasta" className={control} value={range.to ?? ''}
+              onChange={(e) => onChange({ from: range.from, to: e.target.value || undefined, all: undefined })} />
+          </label>
+        </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <select aria-label="Cartera" className={select} value={filters.wallet ?? ''}
+      <div className="relative">
+        <Icon name="search" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-xl text-slate-400" />
+        <input type="search" aria-label="Buscar en notas" placeholder="Buscar en notas…" className={`${control} w-full pl-10`}
+          value={text} onChange={(e) => setText(e.target.value)} />
+      </div>
+
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
+        <select aria-label="Cartera" className={control} value={filters.wallet ?? ''}
           onChange={(e) => onChange({ wallet: e.target.value || undefined })}>
           <option value="">Todas las carteras</option>
           {wallets.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
         </select>
-        <select aria-label="Grupo" className={select} value={filters.group ?? ''}
+        <select aria-label="Grupo" className={control} value={filters.group ?? ''}
           onChange={(e) => onChange({ group: e.target.value || undefined, category: undefined })}>
           <option value="">Todos los grupos</option>
           {sortedGroups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
         </select>
-        <select aria-label="Categoría" className={select} value={filters.category ?? ''}
+        <select aria-label="Categoría" className={control} value={filters.category ?? ''}
           onChange={(e) => onChange({ category: e.target.value || undefined })}>
           <option value="">Todas las categorías</option>
           {visibleCategories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
-        <select aria-label="Tipo" className={select} value={filters.type ?? ''}
+        <select aria-label="Tipo" className={control} value={filters.type ?? ''}
           onChange={(e) => onChange({ type: (e.target.value || undefined) as TxType | undefined })}>
           <option value="">Todos los tipos</option>
           <option value="expense">Gastos</option>
           <option value="income">Ingresos</option>
           <option value="transfer">Transferencias</option>
         </select>
-        <input type="search" aria-label="Buscar en notas" placeholder="Buscar en notas…" className={`${select} min-w-40 flex-1`}
-          value={text} onChange={(e) => setText(e.target.value)} />
-        <button type="button" className={ui.btnGhost}
+        <button type="button" className={`${ui.btnGhost} col-span-2 justify-self-end lg:col-span-1`}
           onClick={() => onChange({
             from: undefined, to: undefined, all: undefined, wallet: undefined, group: undefined, category: undefined, type: undefined, q: undefined,
           })}>

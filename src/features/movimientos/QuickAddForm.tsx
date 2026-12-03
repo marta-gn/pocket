@@ -15,8 +15,6 @@ interface Props {
   /** Edit mode: prefilled values; the form is not cleared after saving. */
   initial?: TxInput
   submitLabel?: string
-  /** Page mode: pressing "n" anywhere focuses the amount. */
-  globalShortcut?: boolean
   /** Accessible name of the form. */
   label?: string
 }
@@ -44,10 +42,7 @@ const schema = z.object({
   }
 })
 
-const isTyping = (el: EventTarget | null) =>
-  el instanceof HTMLElement && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))
-
-export function QuickAddForm({ groups, categories, wallets, today, onSubmit, initial, submitLabel = 'Añadir', globalShortcut = false, label }: Props) {
+export function QuickAddForm({ groups, categories, wallets, today, onSubmit, initial, submitLabel = 'Añadir', label }: Props) {
   const amountRef = useRef<HTMLInputElement>(null)
   const [type, setType] = useState<TxType>(initial?.type ?? 'expense')
   const [amount, setAmount] = useState<number | null>(initial?.amount_cents ?? null)
@@ -64,17 +59,6 @@ export function QuickAddForm({ groups, categories, wallets, today, onSubmit, ini
   const wallet = walletState || wallets.find((w) => !w.archived)?.id || ''
 
   useEffect(() => { amountRef.current?.focus() }, [])
-
-  useEffect(() => {
-    if (!globalShortcut) return
-    const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== 'n' || e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return
-      e.preventDefault()
-      amountRef.current?.focus()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [globalShortcut])
 
   useEffect(() => {
     if (!saved) return
@@ -168,7 +152,8 @@ export function QuickAddForm({ groups, categories, wallets, today, onSubmit, ini
         <div>
           <label className={ui.label}>
             <span className={ui.labelText}>Importe</span>
-            <MoneyInput ref={amountRef} className="w-full" value={amount} onChange={setAmount} placeholder="0,00" />
+            <MoneyInput ref={amountRef} className="w-full" value={amount} onChange={setAmount} placeholder="0,00" allowMath
+              title="Empieza por + para calcular: +12,50+3*2" />
           </label>
           {err('amount')}
         </div>

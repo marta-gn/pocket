@@ -22,9 +22,9 @@ describe('Amount', () => {
 })
 
 describe('MoneyInput', () => {
-  function Harness({ onCents }: { onCents: (c: number | null) => void }) {
+  function Harness({ onCents, allowMath }: { onCents: (c: number | null) => void; allowMath?: boolean }) {
     const [v, setV] = useState<number | null>(null)
-    return <MoneyInput aria-label="Importe" value={v} onChange={(c) => { setV(c); onCents(c) }} />
+    return <MoneyInput aria-label="Importe" allowMath={allowMath} value={v} onChange={(c) => { setV(c); onCents(c) }} />
   }
 
   it('emite céntimos al escribir y marca inválido', async () => {
@@ -38,6 +38,27 @@ describe('MoneyInput', () => {
     await userEvent.type(input, 'x')
     expect(onCents).toHaveBeenLastCalledWith(null)
     expect(input).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('con allowMath calcula si empieza por +, muestra el resultado y lo deja al salir', async () => {
+    const onCents = vi.fn()
+    render(<Harness onCents={onCents} allowMath />)
+    const input = screen.getByLabelText('Importe')
+    await userEvent.type(input, '+10+')
+    expect(input).not.toHaveAttribute('aria-invalid', 'true')
+    await userEvent.type(input, '5*2')
+    expect(onCents).toHaveBeenLastCalledWith(2000)
+    expect(n(screen.getByText(/^= /).textContent)).toBe('= 20,00 €')
+    await userEvent.tab()
+    expect(input).toHaveValue('20,00')
+    expect(screen.queryByText(/^= /)).not.toBeInTheDocument()
+  })
+
+  it('sin allowMath una operación no es válida', async () => {
+    const onCents = vi.fn()
+    render(<Harness onCents={onCents} />)
+    await userEvent.type(screen.getByLabelText('Importe'), '+10+5')
+    expect(onCents).toHaveBeenLastCalledWith(null)
   })
 })
 

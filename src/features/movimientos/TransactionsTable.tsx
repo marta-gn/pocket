@@ -1,6 +1,7 @@
 import type { Category, Transaction, Wallet } from '../../domain/types'
 import { formatDateES } from '../../domain/dates'
 import { Amount } from '../../components/Amount'
+import { Icon } from '../../components/Icon'
 import { IconLabel } from '../../components/IconLabel'
 import { ui } from '../../components/ui'
 
@@ -8,7 +9,6 @@ interface Props {
   rows: Transaction[]
   wallets: Wallet[]
   categories: Category[]
-  sums?: { income: number; expense: number; balance: number }
   hasNextPage: boolean
   loading?: boolean
   onLoadMore: () => void
@@ -16,7 +16,7 @@ interface Props {
   onDelete: (id: string) => void
 }
 
-export function TransactionsTable({ rows, wallets, categories, sums, hasNextPage, loading, onLoadMore, onEdit, onDelete }: Props) {
+export function TransactionsTable({ rows, wallets, categories, hasNextPage, loading, onLoadMore, onEdit, onDelete }: Props) {
   const walletById = new Map(wallets.map((w) => [w.id, w]))
   const catById = new Map(categories.map((c) => [c.id, c]))
   const walletLabel = (id: string | null) => {
@@ -26,16 +26,15 @@ export function TransactionsTable({ rows, wallets, categories, sums, hasNextPage
 
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className="max-h-[70vh] overflow-auto">
+      <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+          <thead className="border-b border-slate-200 text-left text-xs tracking-wide text-slate-500 uppercase">
             <tr>
-              <th className="px-3 py-2 font-medium">Fecha</th>
-              <th className="px-3 py-2 font-medium">Categoría</th>
-              <th className="px-3 py-2 font-medium">Nota</th>
-              <th className="hidden px-3 py-2 font-medium sm:table-cell">Cartera</th>
-              <th className="px-3 py-2 text-right font-medium">Importe</th>
-              <th className="w-16 px-3 py-2"><span className="sr-only">Acciones</span></th>
+              <th className="px-4 py-3 font-medium">Fecha</th>
+              <th className="px-4 py-3 font-medium">Concepto</th>
+              <th className="hidden px-4 py-3 font-medium sm:table-cell">Cartera</th>
+              <th className="px-4 py-3 text-right font-medium">Importe</th>
+              <th className="w-0 px-2 py-3"><span className="sr-only">Acciones</span></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -43,43 +42,53 @@ export function TransactionsTable({ rows, wallets, categories, sums, hasNextPage
               const cat = tx.category_id ? catById.get(tx.category_id) : undefined
               return (
                 <tr key={tx.id} onClick={() => onEdit(tx)} className="cursor-pointer hover:bg-slate-50">
-                  <td className="px-3 py-2 whitespace-nowrap tabular-nums text-slate-600">{formatDateES(tx.date)}</td>
-                  <td className="px-3 py-2">
-                    {tx.type === 'transfer'
-                      ? <span className="inline-flex flex-wrap items-center gap-1">{walletLabel(tx.wallet_id)} → {walletLabel(tx.transfer_wallet_id)}</span>
-                      : cat ? <IconLabel item={cat} /> : '—'}
+                  <td className="px-4 py-3.5 whitespace-nowrap tabular-nums text-slate-500">{formatDateES(tx.date)}</td>
+                  <td className="w-full max-w-0 px-4 py-3.5">
+                    <div className="font-medium text-slate-800">
+                      {tx.type === 'transfer'
+                        ? <span className="inline-flex flex-wrap items-center gap-1">{walletLabel(tx.wallet_id)} → {walletLabel(tx.transfer_wallet_id)}</span>
+                        : cat ? <IconLabel item={cat} /> : '—'}
+                    </div>
+                    {tx.note && <p className="mt-0.5 truncate text-xs text-slate-500">{tx.note}</p>}
                   </td>
-                  <td className="max-w-64 truncate px-3 py-2 text-slate-600">{tx.note}</td>
-                  <td className="hidden px-3 py-2 text-slate-600 sm:table-cell">{walletLabel(tx.wallet_id)}</td>
-                  <td className="px-3 py-2 text-right whitespace-nowrap"><Amount cents={tx.amount_cents} type={tx.type} /></td>
-                  <td className="px-3 py-2 text-right whitespace-nowrap">
-                    {tx.recurring_rule_id && <span title="Recurrente" aria-label="Recurrente" className="mr-1">🔁</span>}
-                    {tx.import_batch_id && <span title="Importado" className="mr-1">📥</span>}
-                    <button type="button" aria-label="Eliminar movimiento" className="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        if (window.confirm('¿Eliminar movimiento?')) onDelete(tx.id)
-                      }}>🗑</button>
+                  <td className="hidden px-4 py-3.5 text-slate-600 sm:table-cell">{walletLabel(tx.wallet_id)}</td>
+                  <td className="px-4 py-3.5 text-right font-semibold whitespace-nowrap">
+                    <Amount cents={tx.amount_cents} type={tx.type} />
+                  </td>
+                  <td className="py-3.5 pr-3 pl-1 text-right whitespace-nowrap">
+                    <span className="inline-flex items-center gap-1 align-middle">
+                      {tx.recurring_rule_id && (
+                        <span role="img" title="Recurrente" aria-label="Recurrente" className="flex text-slate-400">
+                          <Icon name="repeat" className="text-lg" />
+                        </span>
+                      )}
+                      {tx.import_batch_id && (
+                        <span role="img" title="Importado" aria-label="Importado" className="flex text-slate-400">
+                          <Icon name="move_to_inbox" className="text-lg" />
+                        </span>
+                      )}
+                      <button type="button" aria-label="Eliminar movimiento" title="Eliminar"
+                        className="flex rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          if (window.confirm('¿Eliminar movimiento?')) onDelete(tx.id)
+                        }}>
+                        <Icon name="delete" className="text-lg" />
+                      </button>
+                    </span>
                   </td>
                 </tr>
               )
             })}
             {rows.length === 0 && !loading && (
-              <tr><td colSpan={6} className="px-3 py-8 text-center text-slate-400">No hay movimientos con estos filtros</td></tr>
+              <tr><td colSpan={5} className="px-4 py-12 text-center text-slate-400">No hay movimientos con estos filtros</td></tr>
             )}
           </tbody>
         </table>
-        {hasNextPage && (
-          <div className="p-3 text-center">
-            <button type="button" className={ui.btnSecondary} onClick={onLoadMore} disabled={loading}>Cargar más</button>
-          </div>
-        )}
       </div>
-      {sums && (
-        <div data-testid="tx-sums" className="flex flex-wrap justify-end gap-x-6 gap-y-1 border-t border-slate-200 bg-slate-50 px-3 py-2 text-sm">
-          <span>Ingresos <Amount cents={sums.income} type="income" /></span>
-          <span>Gastos <Amount cents={sums.expense} type="expense" /></span>
-          <span className="font-semibold">Balance <Amount cents={sums.balance} /></span>
+      {hasNextPage && (
+        <div className="border-t border-slate-100 p-4 text-center">
+          <button type="button" className={ui.btnSecondary} onClick={onLoadMore} disabled={loading}>Cargar más</button>
         </div>
       )}
     </div>

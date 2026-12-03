@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { Icon } from './Icon'
 
 interface Props {
   open: boolean
@@ -7,7 +8,7 @@ interface Props {
   children: ReactNode
 }
 
-/** Native <dialog> wrapper. Esc and the ✕ button call onClose; the parent owns `open`. */
+/** Native <dialog> wrapper. Esc and the close button call onClose; the parent owns `open`. */
 export function Modal({ open, title, onClose, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
 
@@ -36,7 +37,9 @@ export function Modal({ open, title, onClose, children }: Props) {
     >
       <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
         <h2 id="modal-title" className="text-lg font-semibold">{title}</h2>
-        <button type="button" aria-label="Cerrar" onClick={onClose} className="rounded p-1 text-slate-500 hover:bg-slate-100">✕</button>
+        <button type="button" aria-label="Cerrar" onClick={onClose} className="flex rounded p-1 text-slate-500 hover:bg-slate-100">
+          <Icon name="close" className="text-xl" />
+        </button>
       </div>
       <div className="p-5">{children}</div>
     </dialog>

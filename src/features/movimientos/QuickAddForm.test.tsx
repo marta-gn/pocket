@@ -91,13 +91,9 @@ describe('QuickAddForm', () => {
     })
   })
 
-  it('la tecla n enfoca el importe y Esc limpia', async () => {
-    setup({ globalShortcut: true })
+  it('Esc limpia el formulario', async () => {
+    setup()
     await userEvent.type(screen.getByLabelText('Importe'), '7')
-    screen.getByLabelText('Importe').blur()
-    await userEvent.keyboard('n')
-    expect(screen.getByLabelText('Importe')).toHaveFocus()
-    expect(screen.getByLabelText('Importe')).toHaveValue('7')
     await userEvent.keyboard('{Escape}')
     expect(screen.getByLabelText('Importe')).toHaveValue('')
   })

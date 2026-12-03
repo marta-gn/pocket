@@ -63,13 +63,24 @@ describe('MovimientosPage', () => {
     expect(m.useTransactions).toHaveBeenLastCalledWith(expect.objectContaining({ groupCategoryIds: [C, C2], from: undefined, to: undefined }))
   })
 
-  it('alta rápida crea el movimiento', async () => {
+  it('el botón + abre el modal, crea el movimiento y lo cierra', async () => {
     renderAt('/movimientos')
+    expect(screen.queryByRole('form', { name: 'Nuevo movimiento' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Nuevo movimiento' }))
     const form = within(screen.getByRole('form', { name: 'Nuevo movimiento' }))
     await userEvent.type(form.getByLabelText('Importe'), '3')
     await userEvent.selectOptions(form.getByLabelText('Categoría'), C2)
     await userEvent.type(form.getByLabelText('Importe'), '{Enter}')
     expect(m.create).toHaveBeenCalledWith(expect.objectContaining({ amount_cents: 300, category_id: C2, wallet_id: W }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('la tecla n abre el modal de nuevo movimiento con el importe enfocado', async () => {
+    renderAt('/movimientos')
+    await userEvent.keyboard('n')
+    const form = within(screen.getByRole('form', { name: 'Nuevo movimiento' }))
+    expect(form.getByLabelText('Importe')).toHaveFocus()
+    expect(form.getByLabelText('Importe')).toHaveValue('')
   })
 
   it('editar una fila guarda cambios y cierra el modal', async () => {

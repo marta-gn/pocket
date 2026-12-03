@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { TransactionsTable } from './TransactionsTable'
+import { TxSummary } from './TxSummary'
 import type { Category, Transaction, Wallet } from '../../domain/types'
 
 const wallets: Wallet[] = [
@@ -23,7 +24,6 @@ const n = (s: string | null) => (s ?? '').replace(/ /g, ' ')
 function setup(extra: Partial<Parameters<typeof TransactionsTable>[0]> = {}) {
   const props = {
     rows, wallets, categories,
-    sums: { income: 100000, expense: 1250, balance: 98750 },
     hasNextPage: false, onLoadMore: vi.fn(), onEdit: vi.fn(), onDelete: vi.fn(), ...extra,
   }
   render(<TransactionsTable {...props} />)
@@ -31,21 +31,21 @@ function setup(extra: Partial<Parameters<typeof TransactionsTable>[0]> = {}) {
 }
 
 describe('TransactionsTable', () => {
-  it('muestra fecha, categoría, nota, cartera e importe', () => {
+  it('muestra fecha, categoría con la nota, cartera e importe', () => {
     setup()
     const [, first, second] = screen.getAllByRole('row')
     const cells = within(first).getAllByRole('cell').map((c) => n(c.textContent))
-    expect(cells.slice(0, 5)).toEqual(['05/03/2026', 'Super', 'pan', 'Banco', '-12,50 €'])
+    expect(cells.slice(0, 4)).toEqual(['05/03/2026', 'Superpan', 'Banco', '-12,50 €'])
     expect(n(second.textContent)).toContain('Banco → Efectivo')
     expect(within(second).getByTitle('Importado')).toBeInTheDocument()
   })
 
-  it('pie con totales filtrados', () => {
-    setup()
+  it('resumen con totales filtrados', () => {
+    render(<TxSummary sums={{ income: 100000, expense: 1250, balance: 98750 }} />)
     const footer = n(screen.getByTestId('tx-sums').textContent)
-    expect(footer).toContain('Ingresos 1.000,00 €')
-    expect(footer).toContain('Gastos -12,50 €')
-    expect(footer).toContain('Balance 987,50 €')
+    expect(footer).toContain('Ingresos1.000,00 €')
+    expect(footer).toContain('Gastos-12,50 €')
+    expect(footer).toContain('Balance987,50 €')
   })
 
   it('clic en fila edita; papelera borra tras confirmar', async () => {

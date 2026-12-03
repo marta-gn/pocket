@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatEUR, formatPercent, parseAmountInput, centsFromNumber } from './money'
+import { formatEUR, formatPercent, parseAmountInput, centsFromNumber, evaluateAmountExpression, isIncompleteExpression } from './money'
 
 const n = (s: string) => s.replace(/ /g, ' ')
 
@@ -44,5 +44,34 @@ describe('formatPercent', () => {
   it('redondea a entero', () => {
     expect(n(formatPercent(0.57))).toBe('57 %')
     expect(n(formatPercent(-0.126))).toBe('-13 %')
+  })
+})
+
+describe('evaluateAmountExpression', () => {
+  it.each([
+    ['+12,50', 1250],
+    ['+10+5', 1500],
+    ['+20-7,5', 1250],
+    ['+3*2,5', 750],
+    ['+3x2', 600],
+    ['+10/4', 250],
+    ['+10÷3', 333],
+    ['+10+5*2', 2000],
+    ['+10-2*3+1', 500],
+    ['+ 1.234,50 + 0,50 €', 123500],
+    ['+10*-2', -2000],
+    ['+5-5', 0],
+  ])('%s → %s', (input, expected) => {
+    expect(evaluateAmountExpression(input)).toBe(expected)
+  })
+
+  it.each(['12+3', '+', '+10+', '+10/0', '+10++', '+abc', '+10*'])('%s no es válido', (input) => {
+    expect(evaluateAmountExpression(input)).toBeNull()
+  })
+
+  it('detecta una operación a medio escribir', () => {
+    expect(isIncompleteExpression('+10+')).toBe(true)
+    expect(isIncompleteExpression('+10+5')).toBe(false)
+    expect(isIncompleteExpression('10+')).toBe(false)
   })
 })
