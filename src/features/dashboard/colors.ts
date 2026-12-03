@@ -3,9 +3,9 @@ import type { Slice } from '../../domain/stats'
 /**
  * Chart palette. The hex values live in index.css as CSS variables so light/dark swap in
  * one place. Validated with the dataviz skill's validate_palette.js:
- * - income/expense pair: CVD ΔE 8.3 in both modes (the Tailwind #16a34a/#dc2626 pair failed at 5.0) → always shown with a legend;
+ * - income/expense pair: blue/orange, CVD ΔE ≥ 28 in both modes (green/red failed in dark at 1.2) → still shown with a legend;
  * - categorical slots: fixed order, never cycled; in light mode slots 2–5 are below 3:1 contrast,
- *   so the donut always ships with its labelled legend list (relief rule). Dark steps all pass on #0f172a.
+ *   so the donut always ships with its labelled legend list (relief rule). Dark steps all pass on #19191c.
  */
 export const CHART = {
   income: 'var(--chart-income)',

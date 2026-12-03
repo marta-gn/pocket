@@ -78,7 +78,7 @@ export default function MovimientosPage() {
   return (
     <div className="space-y-6 pb-16">
       <header className="flex items-baseline justify-between gap-4">
-        <h1 className="text-2xl font-bold">Movimientos</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Movimientos</h1>
         <p className="hidden text-xs text-slate-400 lg:block">
           <kbd>n</kbd> nuevo · <kbd>Alt+G/I/T</kbd> tipo · <kbd>Enter</kbd> guardar · <kbd>Esc</kbd> cerrar
         </p>

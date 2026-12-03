@@ -49,7 +49,7 @@ export default function CarterasPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Carteras</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">Carteras</h1>
           <p className="text-sm text-slate-500">Patrimonio</p>
           <p data-testid="patrimonio" className="text-3xl font-semibold"><Amount cents={netWorth(wallets, totals)} /></p>
         </div>
@@ -65,7 +65,7 @@ export default function CarterasPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {visible.map((w) => (
           <article key={w.id} aria-label={w.name}
-            className={`rounded-xl border bg-white p-4 shadow-sm ${w.archived ? 'border-dashed border-slate-300 opacity-60' : 'border-slate-200'}`}>
+            className={`rounded-3xl border bg-white p-5 ${w.archived ? 'border-dashed border-slate-300 opacity-60' : 'border-transparent'}`}>
             <div className="flex items-start justify-between gap-2">
               <h2 className="min-w-0 font-medium"><IconLabel item={w} /></h2>
               {w.archived && <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">Archivada</span>}

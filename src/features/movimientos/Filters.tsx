@@ -49,13 +49,13 @@ export function Filters({ filters, onChange, today, wallets, groups, categories 
     .sort((a, b) => (groupOrder.get(a.group_id) ?? 0) - (groupOrder.get(b.group_id) ?? 0) || a.sort_order - b.sort_order)
 
   return (
-    <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="space-y-4 rounded-3xl bg-white p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap gap-1 rounded-lg bg-slate-100 p-1" role="group" aria-label="Periodo">
+        <div className="inline-flex flex-wrap gap-1 rounded-full bg-slate-100 p-1" role="group" aria-label="Periodo">
           {PRESETS.map((p) => (
             <button key={p.key} type="button" aria-pressed={activePreset === p.key}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${activePreset === p.key
-                ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+              className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${activePreset === p.key
+                ? 'bg-slate-800 text-white' : 'text-slate-600 hover:text-slate-900'}`}
               onClick={() => onChange(p.key === 'all'
                 ? { from: undefined, to: undefined, all: true }
                 : { ...presetRange(p.key, today), all: undefined })}>

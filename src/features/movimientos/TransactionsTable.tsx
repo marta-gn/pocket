@@ -25,7 +25,7 @@ export function TransactionsTable({ rows, wallets, categories, hasNextPage, load
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div className="overflow-hidden rounded-3xl bg-white">
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="border-b border-slate-200 text-left text-xs tracking-wide text-slate-500 uppercase">
@@ -68,7 +68,7 @@ export function TransactionsTable({ rows, wallets, categories, hasNextPage, load
                         </span>
                       )}
                       <button type="button" aria-label="Eliminar movimiento" title="Eliminar"
-                        className="flex rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                        className="flex rounded-xl p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
                         onClick={(e) => {
                           e.stopPropagation()
                           if (window.confirm('¿Eliminar movimiento?')) onDelete(tx.id)

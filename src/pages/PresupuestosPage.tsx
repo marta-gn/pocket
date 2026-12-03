@@ -39,11 +39,11 @@ export default function PresupuestosPage() {
   return (
     <div className="space-y-4">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold">Presupuestos</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Presupuestos</h1>
         <MonthPicker showIcon={false} month={month} onChange={(m) => setParams({ month: m }, { replace: true })} />
       </header>
 
-      <div data-testid="budget-totals" className="flex flex-wrap gap-x-8 gap-y-1 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div data-testid="budget-totals" className="flex flex-wrap gap-x-8 gap-y-1 rounded-3xl bg-white p-4">
         <p>Presupuestado <span className="font-semibold tabular-nums">{formatEUR(totalLimit)}</span></p>
         <p>Gastado <span className="font-semibold tabular-nums">{formatEUR(totalSpent)}</span></p>
         <p>Restante <Amount className="font-semibold" cents={totalLimit - totalSpent} /></p>
@@ -51,7 +51,7 @@ export default function PresupuestosPage() {
       <p className="text-sm text-slate-500">Los cambios aplican desde {monthLabel(month)} en adelante</p>
       {error && <p role="alert" className={ui.error}>{error}</p>}
 
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-x-auto rounded-3xl bg-white">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
             <tr>

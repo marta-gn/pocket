@@ -34,7 +34,7 @@ export default function ResumenPage() {
   return (
     <div className="space-y-4">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold">Resumen anual</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Resumen anual</h1>
         <YearPicker year={year} onChange={(y) => setParams({ year: String(y) }, { replace: true })} />
       </header>
       {isLoading ? <p className="text-slate-500">Cargando…</p>

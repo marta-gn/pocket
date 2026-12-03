@@ -9,6 +9,7 @@ import { monthRange, monthsElapsed, todayMadrid } from '../domain/dates'
 import { buildPivot } from '../domain/pivot'
 import { expensesByCategory, monthlySeries, topSpendingDay } from '../domain/stats'
 import { txFiltersToParams } from '../domain/txFilters'
+import type { TxType } from '../domain/types'
 import { MonthPicker } from '../components/MonthPicker'
 import { BudgetWarnings } from '../features/dashboard/BudgetWarnings'
 import { ExpensesDonut } from '../features/dashboard/ExpensesDonut'
@@ -23,8 +24,8 @@ const NONE: never[] = []
 
 function Panel({ title, children, className = '' }: { title: string; children: ReactNode; className?: string }) {
   return (
-    <section aria-label={title} className={`${className} rounded-xl border border-slate-200 bg-white p-4 shadow-sm`}>
-      <h2 className="mb-3 font-semibold">{title}</h2>
+    <section aria-label={title} className={`${className} rounded-3xl bg-white p-5`}>
+      <h2 className="mb-4 text-lg font-medium">{title}</h2>
       {children}
     </section>
   )
@@ -67,21 +68,28 @@ export default function DashboardPage() {
     navigate(`/movimientos?${txFiltersToParams({ from: date, to: date, category: categoryId })}`)
   }
 
+  function openMonth(type?: TxType) {
+    navigate(`/movimientos?${txFiltersToParams({ ...monthRange(year, month0), type })}`)
+  }
+
   function openCategory(categoryId: string) {
     navigate(`/movimientos?${txFiltersToParams({ ...monthRange(year, month0), category: categoryId })}`)
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold">Resumen mensual</h1>
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight">Resumen mensual</h1>
+          <p className="mt-1 text-sm text-slate-500">Esto es lo que ha pasado con tu dinero este mes.</p>
+        </div>
         <MonthPicker showIcon={false} month={month} min={minMonth} max={maxMonth} onChange={(m) => setParams({ month: m }, { replace: true })} />
       </header>
 
-      <KpiCards month={month} totals={totals} />
+      <KpiCards month={month} totals={totals} onOpen={openMonth} />
       <BudgetWarnings lines={lines} />
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-5 lg:grid-cols-3">
         <Panel title="Gastos por categoría" className="lg:col-span-2">
           <ExpensesDonut slices={slices} onSelect={openCategory} />
         </Panel>
@@ -92,7 +100,7 @@ export default function DashboardPage() {
 
       <section aria-labelledby="year-heading" className="space-y-3 pt-2">
         <h2 id="year-heading" className="text-lg font-semibold">Año {year}</h2>
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-5 lg:grid-cols-2">
           <Panel title="Ingresos y gastos">
             <IncomeExpenseBars series={series} />
           </Panel>

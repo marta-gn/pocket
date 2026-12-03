@@ -109,8 +109,8 @@ export function DatePicker({ value, onChange, className = '', clearable = false,
     setFocused(`${m}-01`)
   }
 
-  const navBtn = 'flex rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800'
-  const footBtn = 'rounded-md px-2 py-1 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+  const navBtn = 'flex rounded-xl p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800'
+  const footBtn = 'rounded-xl px-2 py-1 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900'
 
   return (
     <div ref={wrapRef} className={`relative ${className}`}>
@@ -125,7 +125,7 @@ export function DatePicker({ value, onChange, className = '', clearable = false,
       {open && (
         <div ref={popRef} role="dialog" aria-label="Elegir fecha" onKeyDown={onPopKey}
           style={{ top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? 'visible' : 'hidden' }}
-          className="fixed z-50 w-72 rounded-xl border border-slate-200 bg-white p-3 text-slate-900 shadow-lg">
+          className="fixed z-50 w-72 rounded-2xl border border-slate-200 bg-white p-3 text-slate-900 shadow-lg">
           <div className="mb-2 flex items-center justify-between">
             <button type="button" aria-label="Ver mes anterior" className={navBtn} onClick={() => changeView(-1)}>
               <span aria-hidden className="w-5 text-lg leading-5">‹</span>
@@ -150,7 +150,7 @@ export function DatePicker({ value, onChange, className = '', clearable = false,
                 <button key={d} type="button" role="gridcell" data-date={d} tabIndex={d === focused ? 0 : -1}
                   aria-label={longLabel(d)} aria-selected={selected} aria-current={isToday ? 'date' : undefined}
                   onClick={() => pick(d)}
-                  className={`h-9 rounded-md tabular-nums transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${
+                  className={`h-9 rounded-xl tabular-nums transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${
                     selected ? 'bg-slate-800 font-semibold text-white'
                       : `hover:bg-slate-100 ${inMonth ? 'text-slate-700' : 'text-slate-400'} ${isToday ? 'font-semibold ring-1 ring-slate-300 ring-inset' : ''}`
                   }`}>

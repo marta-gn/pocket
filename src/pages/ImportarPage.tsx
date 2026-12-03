@@ -69,7 +69,7 @@ export default function ImportarPage() {
     <div className="space-y-6">
       <header className="space-y-4">
         <div>
-          <h1 className="text-2xl font-bold">Importar</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">Importar</h1>
           <p className="text-sm text-slate-500">Crea movimientos a partir de una hoja de cálculo con importes mensuales</p>
         </div>
         <Stepper current={step} />

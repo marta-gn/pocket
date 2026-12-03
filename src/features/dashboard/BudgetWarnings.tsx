@@ -10,7 +10,7 @@ export function BudgetWarnings({ lines }: { lines: BudgetLine[] }) {
   const alerts = lines.filter((l) => l.status && l.status.level !== 'ok')
   if (alerts.length === 0) return null
   return (
-    <section aria-labelledby="budget-warnings" className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+    <section aria-labelledby="budget-warnings" className="rounded-3xl border border-amber-200 bg-amber-50 p-5">
       <div className="flex items-center justify-between gap-2">
         <h2 id="budget-warnings" className="flex items-center gap-1.5 font-semibold text-amber-900">
           <Icon name="warning" filled className="text-xl text-amber-700" />

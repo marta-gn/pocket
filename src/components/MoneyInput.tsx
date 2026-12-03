@@ -53,8 +53,8 @@ export function MoneyInput({ value, onChange, allowMath = false, className = '',
         if (isMath && parsed !== null) setText(toText(parsed))
         onBlur?.(e)
       }}
-      className={`rounded-md border px-3 py-2 text-right tabular-nums focus:outline-none ${
-        invalid ? 'border-red-500 focus:border-red-600' : 'border-slate-300 focus:border-slate-500'} ${className}`}
+      className={`rounded-xl border px-3 py-2 text-right tabular-nums focus:outline-none ${
+        invalid ? 'border-red-500 focus:border-red-600' : 'border-transparent bg-slate-100 focus:border-slate-400'} ${className}`}
     />
   )
 

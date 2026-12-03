@@ -55,7 +55,7 @@ export function PivotTable({ pivot, year, today, onCellClick }: Props) {
   const year_ = yearRange(year)
 
   return (
-    <div className="overflow-auto rounded-xl border border-slate-200 bg-white shadow-sm max-h-[calc(100dvh-10rem)]">
+    <div className="overflow-auto rounded-3xl bg-white max-h-[calc(100dvh-10rem)]">
       <table className="w-full border-separate border-spacing-0 text-sm">
         <thead className="sticky top-0 z-20 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
           <tr>

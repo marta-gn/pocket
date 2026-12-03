@@ -4,7 +4,7 @@ import { Icon } from "./Icon";
 export function UserCard({ email, onSignOut }: { email: string | undefined; onSignOut: () => void }) {
   const initial = email?.trim().charAt(0).toUpperCase() || "?";
   return (
-    <div className="rounded-lg border border-slate-200 bg-slate-50 p-2">
+    <div className="rounded-2xl bg-slate-100 p-2">
       <div className="flex items-center gap-2.5 px-1 py-1">
         <span
           aria-hidden
@@ -22,7 +22,7 @@ export function UserCard({ email, onSignOut }: { email: string | undefined; onSi
       <button
         type="button"
         onClick={onSignOut}
-        className="mt-1 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-slate-600 transition-colors hover:bg-red-50 hover:text-red-600"
+        className="mt-1 flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-sm text-slate-600 transition-colors hover:bg-white hover:text-red-600"
       >
         <Icon name="logout" className="text-lg" />
         Cerrar sesión

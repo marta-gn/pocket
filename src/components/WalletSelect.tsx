@@ -14,7 +14,7 @@ export function WalletSelect({ wallets, value, onChange, placeholder = 'Carteraâ
       {...rest}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className={`rounded-md border border-slate-300 bg-white px-3 py-2 focus:border-slate-500 focus:outline-none ${className}`}
+      className={`rounded-xl border border-transparent bg-slate-100 px-3 py-2 focus:border-slate-400 focus:outline-none ${className}`}
     >
       <option value="" disabled>{placeholder}</option>
       {wallets.filter((w) => !w.archived || w.id === value).map((w) => (

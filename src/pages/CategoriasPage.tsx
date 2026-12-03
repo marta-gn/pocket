@@ -50,7 +50,7 @@ export default function CategoriasPage() {
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold">Categorías</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Categorías</h1>
         <div className="flex items-center gap-4">
           {hasArchived && (
             <label className="flex items-center gap-2 text-sm text-slate-600">
@@ -71,7 +71,7 @@ export default function CategoriasPage() {
         const visibleIds = visible.map((c) => c.id)
         const headingId = `group-${g.id}`
         return (
-          <section key={g.id} aria-labelledby={headingId} className="rounded-xl border border-slate-200 bg-white shadow-sm">
+          <section key={g.id} aria-labelledby={headingId} className="rounded-3xl bg-white">
             <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 px-4 py-3">
               <h2 id={headingId} className="font-semibold">{g.name}</h2>
               <span className={`rounded px-2 py-0.5 text-xs ${g.kind === 'income' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>

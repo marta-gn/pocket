@@ -25,11 +25,11 @@ export function IconPicker({ value, onChange, icons = CATEGORY_ICONS, label = 'I
           className="rounded px-2 py-0.5 text-xs text-slate-500 hover:bg-slate-100 disabled:opacity-40">Sin icono</button>
       </div>
       <div role="listbox" aria-labelledby="icon-picker-label"
-        className="grid max-h-52 grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-1 overflow-y-auto rounded-md border border-slate-300 p-2">
+        className="grid max-h-52 grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-1 overflow-y-auto rounded-xl border border-slate-300 p-2">
         {icons.map(([name, text]) => (
           <button key={name} type="button" role="option" aria-selected={name === value} aria-label={text} title={text}
             onClick={() => onChange(name)}
-            className={`flex aspect-square items-center justify-center rounded-md ${
+            className={`flex aspect-square items-center justify-center rounded-xl ${
               name === value ? 'bg-slate-800 text-white' : 'text-slate-600 hover:bg-slate-100'
             }`}>
             <Icon name={name} filled={name === value} className="text-2xl" />

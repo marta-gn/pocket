@@ -10,7 +10,7 @@ export function TxSummary({ sums }: { sums: { income: number; expense: number; b
   return (
     <dl data-testid="tx-sums" className="grid grid-cols-3 gap-3">
       {tiles.map((t) => (
-        <div key={t.label} className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+        <div key={t.label} className="rounded-3xl bg-white px-4 py-3">
           <dt className="text-xs font-medium tracking-wide text-slate-500 uppercase">{t.label}</dt>
           <dd className="mt-1 truncate text-base font-semibold sm:text-xl">{t.node}</dd>
         </div>

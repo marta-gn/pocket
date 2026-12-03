@@ -58,7 +58,7 @@ export function MappingStep(props: Props) {
       </div>
 
       {existing > 0 && (
-        <p role="status" className="flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <p role="status" className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
           <Icon name="warning" className="text-lg" />
           <span>Ya hay movimientos importados en {year} para esta cartera</span>
         </p>
@@ -66,7 +66,7 @@ export function MappingStep(props: Props) {
 
       {/* Altura limitada al viewport: así la barra de scroll horizontal queda siempre a la vista
           en lugar de al final de todas las filas. La cabecera se queda fija al hacer scroll vertical. */}
-      <div className="max-h-[max(16rem,calc(100dvh-20rem))] overflow-auto rounded-xl border border-slate-200 bg-white shadow-sm md:max-h-[max(16rem,calc(100dvh-14rem))]">
+      <div className="max-h-[max(16rem,calc(100dvh-20rem))] overflow-auto rounded-3xl bg-white md:max-h-[max(16rem,calc(100dvh-14rem))]">
         <table className="w-full text-sm">
           <thead className="sticky top-0 z-[1] border-b border-slate-200 bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
             <tr>
@@ -88,7 +88,7 @@ export function MappingStep(props: Props) {
       {missingName && <p className={ui.error}>Hay categorías nuevas sin nombre</p>}
       {error && <p role="alert" className={ui.error}>{error}</p>}
 
-      <div className="sticky bottom-16 z-[5] flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-lg sm:flex-row sm:items-center sm:justify-between md:bottom-4">
+      <div className="sticky bottom-22 z-[5] flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-lg sm:flex-row sm:items-center sm:justify-between md:bottom-4">
         <p data-testid="import-summary" className="text-sm text-slate-700">
           Se crearán <strong>{s.txCount} movimientos</strong> (Ingresos <span className="text-emerald-600">{formatEUR(s.incomeCents)}</span>,{' '}
           Gastos <span className="text-red-600">{formatEUR(s.expenseCents)}</span>),{' '}

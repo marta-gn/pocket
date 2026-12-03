@@ -26,7 +26,7 @@ export function ResultStep({ result, year, onRestart }: Props) {
   }
 
   return (
-    <section className="max-w-xl space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <section className="max-w-xl space-y-5 rounded-3xl bg-white p-6">
       {undone == null ? (
         <>
           <div className="flex items-start gap-3">

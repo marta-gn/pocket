@@ -51,7 +51,7 @@ export function PivotMobile({ pivot, year, today, onCellClick }: Props) {
       {sections.length === 0 && <p className="py-8 text-center text-slate-500">Sin movimientos en {periodLabel.toLowerCase()}</p>}
 
       {sections.map(({ group, rows, value }) => (
-        <section key={group.id} aria-label={group.name} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <section key={group.id} aria-label={group.name} className="overflow-hidden rounded-3xl bg-white">
           <Row onClick={() => onCellClick({ groupId: group.id, ...range })} className="bg-slate-100 font-semibold text-slate-700"
             label={group.name} amount={value} sub={period === 'year' ? average(value) : undefined} />
           <ul className="divide-y divide-slate-100">
@@ -101,7 +101,7 @@ function PeriodChips({ period, onChange, currentMonth0 }: { period: Period; onCh
 
 function Stat({ label, value, className = '' }: { label: string; value: string; className?: string }) {
   return (
-    <div role="group" aria-label={label} className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+    <div role="group" aria-label={label} className="rounded-3xl bg-white p-3">
       <div className="text-xs text-slate-500">{label}</div>
       <div className={`mt-0.5 truncate font-semibold tabular-nums ${className}`}>{value}</div>
     </div>

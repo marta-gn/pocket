@@ -3,20 +3,41 @@
 /* `dark:` variant follows the `.dark` class on <html> (set by src/theme), not only the OS setting. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Brand typeface for the "Pocket" wordmark (font-brand), loaded in index.html. */
 @theme {
+  /* Brand typeface for the "Pocket" wordmark (font-brand), loaded in index.html. */
   --font-brand: "Freckle Face", system-ui, sans-serif;
+  /* UI typeface: a geometric sans (Outfit, loaded in index.html). */
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  /* Accent for the featured action (e.g. the round button on the highlighted KPI card). */
+  --color-brand: #3355f5;
+}
+
+/*
+ * Light theme: neutral (zinc-like) greys instead of Tailwind's bluish slate, with a tinted
+ * page so the white cards stand out without borders.
+ */
+:root {
+  --color-slate-50: #f2f2f4;
+  --color-slate-100: #ebebee;
+  --color-slate-200: #e2e2e6;
+  --color-slate-300: #d4d4d8;
+  --color-slate-400: #a1a1aa;
+  --color-slate-500: #71717a;
+  --color-slate-600: #52525b;
+  --color-slate-700: #3f3f46;
+  --color-slate-800: #18181b;
+  --color-slate-900: #09090b;
 }
 
 /* Chart palette (light). Validated with the dataviz skill's validate_palette.js; see features/dashboard/colors.ts. */
 :root {
-  --chart-income: #008a17;
-  --chart-expense: #ec4647;
-  --chart-savings: #257de0;
-  --chart-grid: #e5e7eb;
-  --chart-axis: #6b7280;
-  --chart-other: #9ca3af;
-  --chart-cursor: #f1f5f9;
+  --chart-income: #3a62e8;
+  --chart-expense: #e0601c;
+  --chart-savings: #008a17;
+  --chart-grid: #e2e2e6;
+  --chart-axis: #71717a;
+  --chart-other: #a1a1aa;
+  --chart-cursor: #f2f2f4;
   --cat-1: #257de0;
   --cat-2: #f47230;
   --cat-3: #00b894;
@@ -30,46 +51,50 @@
 /*
  * Dark mode: instead of a `dark:` twin on every class, the palette the app uses is
  * remapped. The slate scale is inverted (white = card surface, slate-50 = page,
- * slate-800 = strongest ink), and the light tints / dark inks of the status hues swap
- * to their dark-surface counterparts. New code written with these classes gets dark
- * mode for free; reach for `dark:` only for one-off exceptions.
+ * slate-800 = strongest ink, so `bg-slate-800 text-white` becomes a white "highlight"
+ * with dark text), and the light tints / dark inks of the status hues swap to their
+ * dark-surface counterparts. New code written with these classes gets dark mode for
+ * free; reach for `dark:` only for one-off exceptions.
  */
 .dark {
   color-scheme: dark;
 
-  --color-white: #0f172a;
-  --color-slate-50: #020617;
-  --color-slate-100: #1e293b;
-  --color-slate-200: #334155;
-  --color-slate-300: #475569;
-  --color-slate-400: #64748b;
-  --color-slate-500: #94a3b8;
-  --color-slate-600: #cbd5e1;
-  --color-slate-700: #e2e8f0;
-  --color-slate-800: #f1f5f9;
-  --color-slate-900: #f8fafc;
+  /* Near-black page, charcoal cards. */
+  --color-white: #19191c;
+  --color-slate-50: #09090a;
+  --color-slate-100: #242428;
+  --color-slate-200: #2c2c31;
+  --color-slate-300: #3d3d43;
+  --color-slate-400: #63636c;
+  --color-slate-500: #8f8f99;
+  --color-slate-600: #b8b8c0;
+  --color-slate-700: #e0e0e5;
+  --color-slate-800: #f5f5f8;
+  --color-slate-900: #fafafa;
 
-  --color-red-50: #3b0d0e;
-  --color-red-600: #f87171;
-  --color-red-700: #fca5a5;
-  --color-emerald-50: #022c22;
-  --color-emerald-600: #34d399;
-  --color-emerald-700: #6ee7b7;
+  --color-red-50: #3a1517;
+  --color-red-600: #ff7d7d;
+  --color-red-700: #ffa3a3;
+  --color-emerald-50: #10301f;
+  --color-emerald-600: #5fe39a;
+  --color-emerald-700: #8cf0b7;
   --color-amber-50: #2d1a04;
   --color-amber-100: #451a03;
   --color-amber-200: #78350f;
   --color-amber-300: #92400e;
   --color-amber-700: #fcd34d;
   --color-amber-900: #fef3c7;
-  --color-sky-50: #082f49;
+  --color-sky-50: #14213f;
 
-  /* Dark steps of the same hues, validated against the card surface #0f172a. */
-  --chart-savings: #338ced;
-  --chart-grid: #1e293b;
-  --chart-axis: #94a3b8;
-  --chart-other: #64748b;
-  --chart-cursor: #1e293b;
-  --cat-1: #338ced;
+  /* Dark steps of the same hues, validated against the card surface #19191c. */
+  --chart-income: #6b8cf5;
+  --chart-expense: #e76624;
+  --chart-savings: #0aac23;
+  --chart-grid: #2c2c31;
+  --chart-axis: #8f8f99;
+  --chart-other: #63636c;
+  --chart-cursor: #242428;
+  --cat-1: #6b8cf5;
   --cat-2: #e76624;
   --cat-3: #00a888;
   --cat-4: #d28e05;

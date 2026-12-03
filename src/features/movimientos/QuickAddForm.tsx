@@ -136,7 +136,7 @@ export function QuickAddForm({ groups, categories, wallets, today, onSubmit, ini
       <fieldset className="flex flex-wrap gap-1" aria-label="Tipo">
         {TYPES.map((t) => (
           <label key={t.value} title={`Alt+${t.key.toUpperCase()}`}
-            className={`cursor-pointer rounded-md border px-3 py-1.5 text-sm has-focus-visible:ring-2 has-focus-visible:ring-slate-400 ${
+            className={`cursor-pointer rounded-xl border px-3 py-1.5 text-sm has-focus-visible:ring-2 has-focus-visible:ring-slate-400 ${
               type === t.value
                 ? t.value === 'income' ? 'border-emerald-600 bg-emerald-600 text-white'
                   : t.value === 'expense' ? 'border-red-600 bg-red-600 text-white'

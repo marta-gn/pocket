@@ -20,7 +20,7 @@ export function MonthPicker({ month, onChange, showIcon = true, min, max }: {
 }) {
   const inRange = (m: string) => (!min || m >= min) && (!max || m <= max)
   const clamp = (m: string) => (min && m < min ? min : max && m > max ? max : m)
-  const btn = 'rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100 disabled:pointer-events-none disabled:opacity-30'
+  const btn = 'rounded-xl px-2 py-1 text-slate-600 hover:bg-slate-100 disabled:pointer-events-none disabled:opacity-30'
   const label = `${MONTHS_ES[Number(month.slice(5, 7)) - 1]} ${month.slice(0, 4)}`
   const thisMonth = todayMadrid().slice(0, 7)
   const [open, setOpen] = useState(false)
@@ -77,16 +77,16 @@ export function MonthPicker({ month, onChange, showIcon = true, min, max }: {
     setFocused(clamp(`${year + delta}-${focused.slice(5, 7)}`))
   }
 
-  const navBtn = 'flex rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800 disabled:pointer-events-none disabled:opacity-30'
+  const navBtn = 'flex rounded-xl p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800 disabled:pointer-events-none disabled:opacity-30'
   const prev = shiftMonth(month, -1)
   const next = shiftMonth(month, 1)
 
   return (
-    <div ref={wrapRef} className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white">
+    <div ref={wrapRef} className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white">
       <button type="button" aria-label="Mes anterior" className={btn} disabled={!inRange(prev)} onClick={() => onChange(prev)}>‹</button>
       <button ref={labelRef} type="button" aria-haspopup="dialog" aria-expanded={open} aria-label={`${label}, elegir mes`}
         onClick={() => (open ? close() : show())}
-        className="inline-flex min-w-32 items-center justify-center gap-1 rounded-md px-2 py-1 font-medium hover:bg-slate-100">
+        className="inline-flex min-w-32 items-center justify-center gap-1 rounded-xl px-2 py-1 font-medium hover:bg-slate-100">
         {showIcon && <Icon name="calendar_month" className={`text-sm ${open ? 'text-slate-800' : 'text-slate-400'}`} />}
         <span aria-live="polite">{label}</span>
       </button>
@@ -95,7 +95,7 @@ export function MonthPicker({ month, onChange, showIcon = true, min, max }: {
       {open && (
         <div ref={popRef} role="dialog" aria-label="Elegir mes" onKeyDown={onPopKey}
           style={{ top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? 'visible' : 'hidden' }}
-          className="fixed z-50 w-64 rounded-xl border border-slate-200 bg-white p-3 text-slate-900 shadow-lg">
+          className="fixed z-50 w-64 rounded-2xl border border-slate-200 bg-white p-3 text-slate-900 shadow-lg">
           <div className="mb-2 flex items-center justify-between">
             <button type="button" aria-label="Ver año anterior" className={navBtn}
               disabled={!!min && year <= Number(min.slice(0, 4))} onClick={() => changeYear(-1)}>
@@ -118,7 +118,7 @@ export function MonthPicker({ month, onChange, showIcon = true, min, max }: {
                 <button key={m} type="button" role="gridcell" data-month={m} tabIndex={m === focused ? 0 : -1} disabled={disabled}
                   aria-label={`${name} ${year}`} aria-selected={selected} aria-current={isCurrent ? 'date' : undefined}
                   onClick={() => pick(m)}
-                  className={`h-10 rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${
+                  className={`h-10 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${
                     selected ? 'bg-slate-800 font-semibold text-white'
                       : disabled ? 'cursor-default text-slate-300'
                       : `text-slate-700 hover:bg-slate-100 ${isCurrent ? 'font-semibold ring-1 ring-slate-300 ring-inset' : ''}`
@@ -131,7 +131,7 @@ export function MonthPicker({ month, onChange, showIcon = true, min, max }: {
 
           <div className="mt-2 flex border-t border-slate-200 pt-2">
             <button type="button" disabled={!inRange(thisMonth)} onClick={() => pick(thisMonth)}
-              className="rounded-md disabled:pointer-events-none disabled:opacity-30 px-2 py-1 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+              className="rounded-xl disabled:pointer-events-none disabled:opacity-30 px-2 py-1 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900">
               Este mes
             </button>
           </div>
