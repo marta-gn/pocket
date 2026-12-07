@@ -15,7 +15,7 @@ interface NavItem {
 }
 
 const NAV: NavItem[] = [
-  { to: "/", label: "Resumen mensual", short: "Inicio", icon: "dashboard" },
+  { to: "/", label: "Resumen", short: "Inicio", icon: "dashboard" },
   { to: "/movimientos", label: "Movimientos", short: "Movim.", icon: "receipt_long" },
   { to: "/resumen", label: "Resumen anual", short: "Anual", icon: "calendar_month" },
   { to: "/carteras", label: "Carteras", short: "Carteras", icon: "account_balance_wallet" },

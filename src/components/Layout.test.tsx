@@ -20,7 +20,7 @@ describe('Layout', () => {
   it('muestra la navegación de escritorio sin Recurrentes', () => {
     renderLayout()
     const nav = within(screen.getByRole('navigation', { name: 'Principal' }))
-    for (const label of ['Resumen mensual', 'Movimientos', 'Resumen anual', 'Carteras', 'Categorías', 'Presupuestos', 'Importar']) {
+    for (const label of ['Resumen', 'Movimientos', 'Resumen anual', 'Carteras', 'Categorías', 'Presupuestos', 'Importar']) {
       expect(nav.getByRole('link', { name: label })).toBeInTheDocument()
     }
     expect(nav.queryByRole('link', { name: 'Recurrentes' })).not.toBeInTheDocument()

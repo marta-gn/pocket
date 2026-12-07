@@ -9,6 +9,8 @@ interface Props {
   rows: Transaction[]
   wallets: Wallet[]
   categories: Category[]
+  /** YYYY-MM-DD; rows dated after it are shown as scheduled. */
+  today: string
   hasNextPage: boolean
   loading?: boolean
   onLoadMore: () => void
@@ -16,7 +18,7 @@ interface Props {
   onDelete: (id: string) => void
 }
 
-export function TransactionsTable({ rows, wallets, categories, hasNextPage, loading, onLoadMore, onEdit, onDelete }: Props) {
+export function TransactionsTable({ rows, wallets, categories, today, hasNextPage, loading, onLoadMore, onEdit, onDelete }: Props) {
   const walletById = new Map(wallets.map((w) => [w.id, w]))
   const catById = new Map(categories.map((c) => [c.id, c]))
   const walletLabel = (id: string | null) => {
@@ -40,9 +42,14 @@ export function TransactionsTable({ rows, wallets, categories, hasNextPage, load
           <tbody className="divide-y divide-slate-100">
             {rows.map((tx) => {
               const cat = tx.category_id ? catById.get(tx.category_id) : undefined
+              const future = tx.date > today
               return (
-                <tr key={tx.id} onClick={() => onEdit(tx)} className="cursor-pointer hover:bg-slate-50">
-                  <td className="px-4 py-3.5 whitespace-nowrap tabular-nums text-slate-500">{formatDateES(tx.date)}</td>
+                <tr key={tx.id} onClick={() => onEdit(tx)} data-future={future || undefined}
+                  className={`cursor-pointer hover:bg-slate-50 ${future ? '[&>td:not(:first-child)]:opacity-55' : ''}`}>
+                  <td className="relative px-4 py-3.5 whitespace-nowrap tabular-nums text-slate-500">
+                    {future && <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-brand/70" />}
+                    {formatDateES(tx.date)}
+                  </td>
                   <td className="w-full max-w-0 px-4 py-3.5">
                     <div className="font-medium text-slate-800">
                       {tx.type === 'transfer'

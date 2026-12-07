@@ -8,7 +8,7 @@ export const UI_ICONS = [
   'account_balance_wallet', 'add', 'arrow_back', 'arrow_downward', 'arrow_upward', 'calendar_month', 'check',
   'check_circle', 'chevron_left', 'chevron_right', 'close', 'dark_mode', 'dashboard', 'delete', 'description', 'error',
   'light_mode', 'lock', 'logout', 'mail', 'more_horiz', 'move_to_inbox', 'north_east',
-  'receipt_long', 'repeat', 'savings', 'search', 'sell', 'undo', 'upload_file', 'visibility', 'visibility_off', 'warning',
+  'receipt_long', 'repeat', 'savings', 'search', 'sell', 'swap_horiz', 'undo', 'upload_file', 'visibility', 'visibility_off', 'warning',
 ] as const
 
 export type IconName = (typeof UI_ICONS)[number] | ItemIconName

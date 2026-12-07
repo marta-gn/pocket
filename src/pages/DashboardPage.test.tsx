@@ -6,13 +6,17 @@ import type { Budget } from '../domain/types'
 import type { Slice, MonthPoint } from '../domain/stats'
 
 const budgets: Budget[] = [{ id: 'b', category_id: 'luz', amount_cents: 7000, effective_from: '2026-01-01' }]
-const m = vi.hoisted(() => ({ useMonthlyTotals: vi.fn(), donut: vi.fn(), bars: vi.fn(), line: vi.fn(), bounds: vi.fn() }))
+const m = vi.hoisted(() => ({ useMonthlyTotals: vi.fn(), donut: vi.fn(), bars: vi.fn(), line: vi.fn(), bounds: vi.fn(), recent: vi.fn() }))
 
 vi.mock('../api/totals', () => ({ useMonthlyTotals: m.useMonthlyTotals }))
-vi.mock('../api/transactions', () => ({ useTxMonthBounds: () => ({ data: m.bounds() }), useMonthExpenses: (month: string) => ({ data: month === '2026-02' ? [
+vi.mock('../api/transactions', () => ({ useTxMonthBounds: () => ({ data: m.bounds() }), useRecentTransactions: (...a: unknown[]) => ({ data: m.recent(...a) }), useMonthExpenses: (month: string) => ({ data: month === '2026-02' ? [
   { date: '2026-02-03', amount_cents: 2000, category_id: 'luz' }, { date: '2026-02-10', amount_cents: 5000, category_id: 'luz' },
   { date: '2026-02-03', amount_cents: 4000, category_id: 'alquiler' },
 ] : [] }) }))
+vi.mock('../api/wallets', () => ({ useWallets: () => ({ data: [
+  { id: 'w1', name: 'Banco', icon: null, initial_balance_cents: 0, archived: false, sort_order: 0 },
+  { id: 'w2', name: 'Efectivo', icon: null, initial_balance_cents: 0, archived: false, sort_order: 1 },
+] }) }))
 vi.mock('../api/budgets', () => ({ useBudgets: () => ({ data: budgets }) }))
 vi.mock('../api/categories', () => ({ useGroups: () => ({ data: fxGroups }), useCategories: () => ({ data: fxCategories }) }))
 vi.mock('../domain/dates', async (orig) => ({ ...(await orig<object>()), todayMadrid: () => '2026-02-15' }))
@@ -30,6 +34,7 @@ const { default: DashboardPage } = await import('./DashboardPage')
 beforeEach(() => {
   Object.values(m).forEach((f) => f.mockReset())
   m.bounds.mockReturnValue({ first: '2025-11', last: '2026-03' })
+  m.recent.mockReturnValue([])
   m.useMonthlyTotals.mockImplementation((year: number) => ({ data: fxTotals.filter((t) => t.month.startsWith(String(year))) }))
 })
 
@@ -119,5 +124,34 @@ describe('DashboardPage · día de más gasto', () => {
   it('sin gastos en el mes', () => {
     renderAt('/?month=2026-03')
     expect(within(screen.getByRole('region', { name: 'Día de más gasto del mes' })).getByText('Sin gastos este mes')).toBeInTheDocument()
+  })
+})
+
+describe('DashboardPage · últimos movimientos', () => {
+  const tx = (id: string, date: string, extra: object) => ({
+    id, date, amount_cents: 1000, wallet_id: 'w1', transfer_wallet_id: null, category_id: null, note: '',
+    recurring_rule_id: null, import_batch_id: null, created_at: `${date}T10:00:00Z`, ...extra,
+  })
+
+  it('pide los del mes hasta hoy y los lista; clic abre Movimientos de ese día', async () => {
+    m.recent.mockReturnValue([
+      tx('a', '2026-02-14', { type: 'expense', category_id: 'luz', note: 'Factura' }),
+      tx('b', '2026-02-10', { type: 'transfer', transfer_wallet_id: 'w2' }),
+      tx('c', '2026-02-01', { type: 'income', category_id: 'alquiler' }),
+    ])
+    const router = renderAt('/?month=2026-02')
+    expect(m.recent).toHaveBeenLastCalledWith('2026-02-01', '2026-02-15', 5)
+    const panel = within(screen.getByRole('region', { name: 'Últimos movimientos' }))
+    expect(panel.getAllByRole('listitem').map((li) => n(li.textContent))).toEqual([
+      'Factura14 feb · Luz-10,00 €', 'Banco → Efectivo10 feb10,00 €', 'Alquiler1 feb10,00 €',
+    ])
+    await userEvent.click(panel.getByRole('button', { name: /Factura/ }))
+    expect(router.state.location.search).toBe('?from=2026-02-14&to=2026-02-14')
+  })
+
+  it('en un mes pasado pide hasta fin de mes; sin movimientos lo dice', () => {
+    renderAt('/?month=2026-01')
+    expect(m.recent).toHaveBeenLastCalledWith('2026-01-01', '2026-01-31', 5)
+    expect(within(screen.getByRole('region', { name: 'Últimos movimientos' })).getByText('Sin movimientos este mes')).toBeInTheDocument()
   })
 })

@@ -3,7 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router'
 import { useBudgets } from '../api/budgets'
 import { useCategories, useGroups } from '../api/categories'
 import { useMonthlyTotals } from '../api/totals'
-import { useMonthExpenses, useTxMonthBounds } from '../api/transactions'
+import { useMonthExpenses, useRecentTransactions, useTxMonthBounds } from '../api/transactions'
+import { useWallets } from '../api/wallets'
 import { budgetLines } from '../domain/budget'
 import { monthRange, monthsElapsed, todayMadrid } from '../domain/dates'
 import { buildPivot } from '../domain/pivot'
@@ -15,12 +16,15 @@ import { BudgetWarnings } from '../features/dashboard/BudgetWarnings'
 import { ExpensesDonut } from '../features/dashboard/ExpensesDonut'
 import { IncomeExpenseBars } from '../features/dashboard/IncomeExpenseBars'
 import { KpiCards } from '../features/dashboard/KpiCards'
+import { RecentTransactions } from '../features/dashboard/RecentTransactions'
 import { SavingsLine } from '../features/dashboard/SavingsLine'
 import { TopSpendingDay } from '../features/dashboard/TopSpendingDay'
 
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/
 /** Stable fallback so memo dependencies don't change on every render while loading. */
 const NONE: never[] = []
+/** Movements in the "Últimos movimientos" panel: as many as fit beside the donut. */
+const RECENT_COUNT = 5
 
 function Panel({ title, children, className = '' }: { title: string; children: ReactNode; className?: string }) {
   return (
@@ -63,6 +67,11 @@ export default function DashboardPage() {
   const lines = budgetLines(month, categories, groups, budgets, totals)
   const { data: monthExpenses } = useMonthExpenses(month)
   const topDay = useMemo(() => (monthExpenses ? topSpendingDay(monthExpenses, categories) : undefined), [monthExpenses, categories])
+  const { data: wallets = NONE } = useWallets()
+  // Up to today: in the current month, movements scheduled for later days aren't "latest" yet.
+  const monthBounds = monthRange(year, month0)
+  const recentTo = monthBounds.to > today ? today : monthBounds.to
+  const { data: recent } = useRecentTransactions(monthBounds.from, recentTo, RECENT_COUNT)
 
   function openDay(date: string, categoryId: string) {
     navigate(`/movimientos?${txFiltersToParams({ from: date, to: date, category: categoryId })}`)
@@ -79,33 +88,34 @@ export default function DashboardPage() {
   return (
     <div className="space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-semibold tracking-tight">Resumen mensual</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Resumen</h1>
         <MonthPicker showIcon={false} month={month} min={minMonth} max={maxMonth} onChange={(m) => setParams({ month: m }, { replace: true })} />
       </header>
 
       <KpiCards month={month} totals={totals} onOpen={openMonth} />
       <BudgetWarnings lines={lines} />
 
-      <div className="grid gap-5 lg:grid-cols-3">
-        <Panel title="Gastos por categoría" className="lg:col-span-2">
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+        <Panel title="Gastos por categoría" className="md:col-span-2">
           <ExpensesDonut slices={slices} onSelect={openCategory} />
+        </Panel>
+        <Panel title="Últimos movimientos">
+          <RecentTransactions rows={recent} categories={categories} wallets={wallets}
+            onSelect={(tx) => navigate(`/movimientos?${txFiltersToParams({ from: tx.date, to: tx.date })}`)} />
         </Panel>
         <Panel title="Día de más gasto del mes">
           <TopSpendingDay day={topDay} onSelect={openDay} />
         </Panel>
       </div>
 
-      <section aria-labelledby="year-heading" className="space-y-3 pt-2">
-        <h2 id="year-heading" className="text-lg font-semibold">Año {year}</h2>
-        <div className="grid gap-5 lg:grid-cols-2">
-          <Panel title="Ingresos y gastos">
-            <IncomeExpenseBars series={series} />
-          </Panel>
-          <Panel title="Ahorro acumulado">
-            <SavingsLine series={series} lastMonth0={monthsElapsed(year, today) - 1} />
-          </Panel>
-        </div>
-      </section>
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Panel title={`Ingresos y gastos de ${year}`}>
+          <IncomeExpenseBars series={series} />
+        </Panel>
+        <Panel title={`Ahorro acumulado de ${year}`}>
+          <SavingsLine series={series} lastMonth0={monthsElapsed(year, today) - 1} />
+        </Panel>
+      </div>
     </div>
   )
 }

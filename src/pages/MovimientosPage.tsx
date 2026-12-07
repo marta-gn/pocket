@@ -91,7 +91,7 @@ export default function MovimientosPage() {
       {error && <p role="alert" className={ui.error}>{error}</p>}
 
       <TransactionsTable
-        rows={rows} wallets={wallets} categories={cats}
+        rows={rows} wallets={wallets} categories={cats} today={today}
         hasNextPage={!!txs.hasNextPage} loading={txs.isFetching}
         onLoadMore={() => void txs.fetchNextPage()}
         onEdit={setEditing}

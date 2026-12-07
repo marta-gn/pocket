@@ -128,6 +128,18 @@ export function useMonthExpenses(month: string) {
   })
 }
 
+/** The `limit` latest transactions dated within [from, to], newest first (dashboard "Últimos movimientos"). */
+export function useRecentTransactions(from: string, to: string, limit: number) {
+  return useQuery({
+    queryKey: qk.tx(['recent', from, to, limit]),
+    queryFn: async (): Promise<Transaction[]> =>
+      unwrap(await supabase.from('transactions').select(TX_COLS)
+        .gte('date', from).lte('date', to)
+        .order('date', { ascending: false }).order('created_at', { ascending: false })
+        .limit(limit)),
+  })
+}
+
 /** First and last 'YYYY-MM' with any transaction (undefined when there are none), to bound month pickers. */
 export function useTxMonthBounds() {
   return useQuery({

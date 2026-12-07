@@ -23,7 +23,7 @@ const n = (s: string | null) => (s ?? '').replace(/ /g, ' ')
 
 function setup(extra: Partial<Parameters<typeof TransactionsTable>[0]> = {}) {
   const props = {
-    rows, wallets, categories,
+    rows, wallets, categories, today: '2026-03-05',
     hasNextPage: false, onLoadMore: vi.fn(), onEdit: vi.fn(), onDelete: vi.fn(), ...extra,
   }
   render(<TransactionsTable {...props} />)
@@ -65,6 +65,13 @@ describe('TransactionsTable', () => {
     const props = setup({ hasNextPage: true })
     await userEvent.click(screen.getByRole('button', { name: 'Cargar más' }))
     expect(props.onLoadMore).toHaveBeenCalled()
+  })
+
+  it('marca como programados los movimientos posteriores a hoy', () => {
+    setup({ rows: [tx({ id: 'f', date: '2026-03-06' }), tx({ id: 'h' })] })
+    const [, future, current] = screen.getAllByRole('row')
+    expect(future).toHaveAttribute('data-future', 'true')
+    expect(current).not.toHaveAttribute('data-future')
   })
 
   it('vacío', () => {
