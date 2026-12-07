@@ -13,6 +13,8 @@ interface Props {
   year: number
   today: string
   onCellClick: (target: CellTarget) => void
+  /** Clicking a category name shows it in the evolution chart. */
+  onCategoryClick?: (categoryId: string) => void
 }
 
 const MONTHS = MONTHS_ES.map((_, i) => i)
@@ -44,7 +46,7 @@ function Cell({ cents, target, onCellClick, className = '', children }: {
   )
 }
 
-export function PivotTable({ pivot, year, today, onCellClick }: Props) {
+export function PivotTable({ pivot, year, today, onCellClick, onCategoryClick }: Props) {
   const currentMonth0 = Number(today.slice(0, 4)) === year ? Number(today.slice(5, 7)) - 1 : -1
   const elapsed = monthsElapsed(year, today)
   const average = (total: number) => (elapsed === 0 ? 0 : Math.round(total / elapsed))
@@ -59,7 +61,7 @@ export function PivotTable({ pivot, year, today, onCellClick }: Props) {
       <table className="w-full border-separate border-spacing-0 text-sm">
         <thead className="sticky top-0 z-20 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
           <tr>
-            <th scope="col" className={`${stickyCol} bg-slate-50 px-3 py-2 text-left font-medium`}>Categoría</th>
+            <th scope="col" className={`${stickyCol} rounded-tl-3xl bg-slate-50 px-3 py-2 text-left font-medium`}>Categoría</th>
             {MONTHS.map((m) => (
               <th key={m} scope="col" aria-current={m === currentMonth0 ? 'date' : undefined}
                 aria-label={MONTHS_ES[m]} title={MONTHS_ES[m]}
@@ -68,7 +70,7 @@ export function PivotTable({ pivot, year, today, onCellClick }: Props) {
               </th>
             ))}
             <th scope="col" className="px-3 py-2 text-right font-medium">Total</th>
-            <th scope="col" className="px-3 py-2 text-right font-medium">Media</th>
+            <th scope="col" className="rounded-tr-3xl px-3 py-2 text-right font-medium">Media</th>
           </tr>
         </thead>
 
@@ -82,7 +84,12 @@ export function PivotTable({ pivot, year, today, onCellClick }: Props) {
             {rows.map(({ category, months, total }) => (
               <tr key={category.id} className={`group bg-white hover:bg-slate-50 ${category.archived ? 'text-slate-400' : ''}`}>
                 <th scope="row" className={`${stickyCol} bg-white group-hover:bg-slate-50 px-3 py-1.5 text-left font-normal whitespace-nowrap`}>
-                  <IconLabel item={category} />
+                  {onCategoryClick
+                    ? <button type="button" title="Ver evolución por años" onClick={() => onCategoryClick(category.id)}
+                        className="rounded-md text-left hover:underline focus:outline-2 focus:outline-sky-400">
+                        <IconLabel item={category} />
+                      </button>
+                    : <IconLabel item={category} />}
                 </th>
                 {months.map((cents, m) => (
                   <Cell key={m} cents={cents} className={monthCls(m)}
@@ -112,7 +119,7 @@ export function PivotTable({ pivot, year, today, onCellClick }: Props) {
           <SummaryRow label="Total gastos" values={pivot.expenseByMonth} total={pivot.expenseTotal} average={average} monthCls={monthCls} />
           <SummaryRow label="Ahorro" values={pivot.savingsByMonth} total={pivot.savingsTotal} average={average} monthCls={monthCls} signed />
           <tr>
-            <th scope="row" className={`${stickyCol} bg-slate-50 px-3 py-1.5 text-left`}>% ahorro</th>
+            <th scope="row" className={`${stickyCol} rounded-bl-3xl bg-slate-50 px-3 py-1.5 text-left`}>% ahorro</th>
             {pivot.savingsByMonth.map((s, m) => (
               <td key={m} className={`px-3 py-1.5 text-right tabular-nums ${monthCls(m)}`}>
                 {pivot.incomeByMonth[m] > 0 ? formatPercent(s / pivot.incomeByMonth[m]) : ''}
@@ -121,7 +128,7 @@ export function PivotTable({ pivot, year, today, onCellClick }: Props) {
             <td className="px-3 py-1.5 text-right tabular-nums">
               {pivot.incomeTotal > 0 ? formatPercent(pivot.savingsTotal / pivot.incomeTotal) : ''}
             </td>
-            <td />
+            <td className="rounded-br-3xl" />
           </tr>
         </tfoot>
       </table>

@@ -30,6 +30,18 @@ export function useMonthlyTotals(year: number) {
   })
 }
 
+/** Every month of one category, all years (for the year-over-year evolution chart). */
+export function useCategoryTotals(categoryId: string) {
+  return useQuery({
+    queryKey: ['totals', 'category', categoryId],
+    enabled: categoryId !== '',
+    queryFn: async () => {
+      const rows = unwrap(await supabase.from('monthly_category_totals').select(COLS).eq('category_id', categoryId))
+      return rows.map(toTotal)
+    },
+  })
+}
+
 /** For the dashboard: any span of months, e.g. the last 12. */
 export function useMonthlyTotalsRange(fromMonth: string, toMonth: string) {
   return useQuery({

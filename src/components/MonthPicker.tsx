@@ -132,7 +132,7 @@ export function MonthPicker({ month, onChange, showIcon = true, min, max }: {
           <div className="mt-2 flex border-t border-slate-200 pt-2">
             <button type="button" disabled={!inRange(thisMonth)} onClick={() => pick(thisMonth)}
               className="rounded-xl disabled:pointer-events-none disabled:opacity-30 px-2 py-1 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900">
-              Este mes
+              Mes actual
             </button>
           </div>
         </div>
